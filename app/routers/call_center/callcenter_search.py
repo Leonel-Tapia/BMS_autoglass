@@ -1,4 +1,4 @@
-# PATH: app/routers/call_center/callcenter_search.py | UPDATED: 2026-09-11 (has_geocode flag)
+﻿# PATH: app/routers/call_center/callcenter_search.py | UPDATED: 2026-09-11 (has_geocode flag)
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
@@ -19,7 +19,7 @@ def search_json(name: str = "", phone: str = "", db: Session = Depends(get_db)):
         {
             "id": c.id, 
             "name": c.name, 
-            "phone": c.phone, 
+            "phone": c.phone or c.contact_phone or getattr(c, "phone_numeric", None) or getattr(c, "contact_phone_numeric", None), 
             "mood": c.mood, 
             "address": c.address, 
             "city": c.city,

@@ -1,4 +1,4 @@
-<!-- /app/templates/customers/customers_add.html | Updated: 2026-09-14 (ZIP después de Address) -->
+<!-- /app/templates/customers/customers_add.html | Updated: 2026-12-05 (hide Primary Contact Phone) -->
 
 <!DOCTYPE html>
 <html lang="en">
@@ -195,6 +195,7 @@
 
             <input type="hidden" name="origin" value="{{ origin | default('manager') }}">
             <input type="hidden" name="action" id="action" value="save">
+            <input type="hidden" name="contact_phone" value="">
 
             <div class="grid-3">
 
@@ -207,9 +208,6 @@
 
                     <label>Primary Contact Name <span class="required">*</span></label>
                     <input type="text" name="contact_name" id="contactNameInput" required>
-
-                    <label>Primary Contact Phone</label>
-                    <input type="text" name="contact_phone" oninput="formatPhone(this)">
 
                     <label>Phone <span class="required">*</span></label>
                     <input type="text" name="phone" value="{{ phone | default('') }}" oninput="formatPhone(this)" required>

@@ -1,4 +1,4 @@
-<!-- RUTA: /app/templates/customers/customers_edit.html ACTUALIZADO: 08/03/2026 -->
+<!-- RUTA: /app/templates/customers/customers_edit.html ACTUALIZADO: 05/12/2026 -->
 
 <!DOCTYPE html>
 <html lang="en">
@@ -42,6 +42,7 @@
             <input type="hidden" id="estimate_id" name="estimate_id" value="{{ estimate_id }}">
             <input type="hidden" id="customer_id" name="customer_id" value="{{ customer.id }}">
             <input type="hidden" id="next" name="next" value="{{ next }}">
+            <input type="hidden" name="contact_phone" value="{{ customer.contact_phone or '' }}">
 
 
 
@@ -57,8 +58,6 @@
                     <input type="text" name="business_name" value="{{ customer.business_name }}">
                     <label>Primary Contact Name</label>
                     <input type="text" name="contact_name" value="{{ customer.contact_name }}">
-                    <label>Primary Contact Phone</label>
-                    <input type="text" name="contact_phone" value="{{ customer.contact_phone }}" oninput="formatPhone(this)">
                     <label>Phone</label>
                     <input type="text" name="phone" value="{{ customer.phone }}" oninput="formatPhone(this)">
                     <label>Phone 2</label>
