@@ -1,4 +1,4 @@
-<!-- PATH: app/templates/call_center/callcenter_search.html | UPDATED: 2026-09-11 (geocode indicator) -->
+<!-- PATH: app/templates/call_center/callcenter_search.html | UPDATED: 2026-12-05 (full phone display) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,20 +17,20 @@
             background: #fff;
         }
 
-        /* 🔥 NUEVO: marcar SAD y ANGRY en rojo */
         .result-alert {
             background-color: #f8d7da !important;
             border-radius: 6px;
             padding: 6px;
         }
 
-        /* 🔥 NUEVO: indicador de geocodificación */
         .geo-badge {
             font-size: 0.75em;
             padding: 2px 6px;
             border-radius: 4px;
             margin-left: 6px;
             font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .geo-badge.ok {
             background-color: #d4edda;
@@ -41,6 +41,25 @@
             background-color: #fff3cd;
             color: #856404;
             border: 1px solid #ffeeba;
+        }
+        
+        /* Ajuste final para que el teléfono no se corte */
+        .phone-badge {
+            font-size: 0.85em;
+            font-weight: 500;
+            padding: 4px 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            display: inline-block;
+            max-width: none !important;
+            overflow: visible !important;
+        }
+
+        .address-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
         }
     </style>
 </head>
@@ -74,6 +93,18 @@
         const resultsContainer = document.getElementById("resultsContainer");
         let timer = null;
 
+        function formatPhoneDisplay(rawPhone) {
+            if (!rawPhone) return null;
+            const digits = String(rawPhone).replace(/\D/g, '');
+            if (digits.length === 10) {
+                return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+            }
+            if (digits.length === 11 && digits.startsWith('1')) {
+                return `+1 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
+            }
+            return String(rawPhone).trim();
+        }
+
         async function updateResults() {
             const name = nameInput.value.trim();
             const phone = phoneInput.value.trim();
@@ -93,29 +124,35 @@
                         createdDateStr = ` | Created: ${c.created_at.split('T')[0]}`;
                     }
 
-                    /* 🔥 NUEVO: si mood es sad o angry → agregar clase result-alert */
                     const alertClass = (c.mood && ['sad','angry'].includes(c.mood.toLowerCase()))
                         ? 'result-alert'
                         : '';
 
-                    /* 🔥 NUEVO: badge de geocodificación */
                     const geoBadge = c.has_geocode
                         ? '<span class="geo-badge ok" title="Address geocoded">📍 Geocoded</span>'
                         : '<span class="geo-badge fail" title="Address not geocoded yet">⚠️ No geocode</span>';
 
+                    const formattedPhone = formatPhoneDisplay(c.phone);
+                    const telHref = c.phone ? `tel:${String(c.phone).replace(/[^\d+]/g, '')}` : '#';
+                    const phoneHtml = formattedPhone
+                        ? `<a href="${telHref}" class="badge bg-primary text-decoration-none phone-badge me-2" title="Click to call">${formattedPhone}</a>`
+                        : `<span class="badge bg-primary phone-badge me-2">No Phone</span>`;
+
                     return `
                     <div class="card mb-1 shadow-sm border-primary ${alertClass}">
-                        <div class="card-body p-1">
+                        <div class="card-body p-1 px-2">
                             <div class="row align-items-center">
                                 <div class="col-md-10">
-                                    <h6 class="card-title text-primary mb-0">
-                                        ${c.name} 
-                                        <span class="badge bg-info text-dark ms-2" style="font-size: 0.7em;">${c.mood || ''}</span>
+                                    <div class="d-flex align-items-center flex-nowrap" style="min-width: 0;">
+                                        <h6 class="card-title text-primary mb-0 me-2" style="white-space: nowrap; flex-shrink: 0;">${c.name}</h6>
+                                        <span class="badge bg-info text-dark me-2" style="font-size: 0.7em; flex-shrink: 0;">${c.mood || ''}</span>
                                         ${geoBadge}
-                                        <small class="text-muted ms-2" style="font-size: 0.8em;">
-                                            ${c.phone} | ${c.address || ''}, ${c.city || ''}${createdDateStr}
+                                        
+                                        <small class="text-muted ms-2 d-flex align-items-center" style="font-size: 0.85em; min-width: 0; flex: 1 1 auto;">
+                                            ${phoneHtml}
+                                            <span class="address-text">| ${c.address || ''}, ${c.city || ''}${createdDateStr}</span>
                                         </small>
-                                    </h6>
+                                    </div>
                                 </div>
                                 <div class="col-md-2 text-md-end">
                                     <a href="/call_center/lookup/${c.id}" class="btn btn-outline-primary btn-sm py-0">View</a>
