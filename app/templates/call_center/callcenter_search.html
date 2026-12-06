@@ -150,6 +150,7 @@
                                         
                                         <small class="text-muted ms-2 d-flex align-items-center" style="font-size: 0.85em; min-width: 0; flex: 1 1 auto;">
                                             ${phoneHtml}
+                                            ${c.customer_type === 'DEALER' ? '<span class="badge me-2" style="font-size: 0.7em; background-color: #6f42c1; color: white;">DEALER</span>' : ''}
                                             <span class="address-text">| ${c.address || ''}, ${c.city || ''}${createdDateStr}</span>
                                         </small>
                                     </div>

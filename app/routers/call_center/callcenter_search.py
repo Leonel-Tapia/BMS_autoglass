@@ -23,6 +23,7 @@ def search_json(name: str = "", phone: str = "", db: Session = Depends(get_db)):
             "mood": c.mood, 
             "address": c.address, 
             "city": c.city,
+            "customer_type": c.customer_type,
             "created_at": c.created_at.isoformat() if c.created_at else None,
             "has_geocode": (c.latitude is not None and c.longitude is not None)
         } for c in customers
