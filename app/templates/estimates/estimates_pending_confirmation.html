@@ -134,7 +134,11 @@
                                         {{ full_address }}
                                     </td>
                                     <td class="py-1 phone-number text-nowrap">
-                                        {{ customer.phone if customer and customer.phone else (estimate.customer_phone | default('N/A')) }}
+                                        {% if customer %}
+                                            {{ customer.phone or customer.contact_phone or customer.phone2 or customer.contact_phone2 or 'N/A' }}
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
                                     </td>
                                     <td class="py-1">
                                         {{ vehicle_year.year if vehicle_year else (estimate.vehicle_year_id or 'N/A') }} {{ estimate.vehicle_make }} {{ estimate.vehicle_model }}
