@@ -487,6 +487,18 @@
                                    oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')"
                                    {% if readonly %}disabled{% endif %}>
                         </div>
+
+                    <!-- PLATE (NUEVO CAMPO) -->
+                    <div class="vehicle-field">
+                        <span class="field-label">PLATE:</span>
+                        <input type="text" name="vehicle_plate" class="form-control form-control-sm" maxlength="20"
+                               value="{{ invoice.vehicle_plate or '' }}"
+                               placeholder="Enter Plate"
+                               style="font-size:0.85rem;height:28px;"
+                               oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9\-]/g, '')"
+                               {% if readonly %}disabled{% endif %}>
+                    </div>
+
                         <div class="vehicle-field">
                             <span class="field-label">Year:</span>
                             <input list="years-list" id="year_input" class="form-control form-control-sm" placeholder="Select Year"

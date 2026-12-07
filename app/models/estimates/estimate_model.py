@@ -15,6 +15,7 @@ class Estimate(Base):
     # Vehículo
     vehicle_make = Column(String(50))
     vehicle_model = Column(String(50))
+    vehicle_plate = Column(String(20))
 
     # Ubicación y tipo de servicio
     glass_type = Column(String(20))

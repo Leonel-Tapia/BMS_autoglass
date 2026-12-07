@@ -241,6 +241,7 @@ def save_estimate(
     vehicle_vin: Optional[str] = Form(None),
     vehicle_make: Optional[str] = Form(None),
     vehicle_model: Optional[str] = Form(None),
+    vehicle_plate: Optional[str] = Form(None),
     estimated_appointment_date: Optional[str] = Form(None),
     estimated_appointment_time: Optional[str] = Form(None),
     labor: str = Form("0"),
@@ -254,6 +255,8 @@ def save_estimate(
     alt_relationship: Optional[str] = Form(None),
     mobile_fee_override: Optional[str] = Form(None),
     origin: Optional[str] = Form(None),
+    next: Optional[str] = Form(None),
+    selected_date: Optional[str] = Form(None),
     product_name: List[str] = Form(..., alias="product_name[]"),
     description: List[str] = Form([], alias="description[]"),
     quantity: List[str] = Form([], alias="quantity[]"),
@@ -282,6 +285,7 @@ def save_estimate(
         vehicle_vin=vehicle_vin,
         vehicle_make=vehicle_make,
         vehicle_model=vehicle_model,
+        vehicle_plate=vehicle_plate,
         estimated_appointment_date=estimated_appointment_date,
         estimated_appointment_time=estimated_appointment_time,
         labor_cost=labor_f,
@@ -371,6 +375,7 @@ def update_estimate(
     vehicle_vin: Optional[str] = Form(None),
     vehicle_make: Optional[str] = Form(None),
     vehicle_model: Optional[str] = Form(None),
+    vehicle_plate: Optional[str] = Form(None),
     estimated_appointment_date: Optional[str] = Form(None),
     estimated_appointment_time: Optional[str] = Form(None),
     labor: str = Form("0"),
@@ -411,6 +416,7 @@ def update_estimate(
         est.vehicle_vin = vehicle_vin
         est.vehicle_make = vehicle_make
         est.vehicle_model = vehicle_model
+        est.vehicle_plate = vehicle_plate
         est.estimated_appointment_date = estimated_appointment_date
         est.estimated_appointment_time = estimated_appointment_time
         est.labor_cost = labor_f
@@ -534,6 +540,7 @@ def duplicate_estimate(
         vehicle_vin=original_estimate.vehicle_vin,
         vehicle_make=original_estimate.vehicle_make,
         vehicle_model=original_estimate.vehicle_model,
+        vehicle_plate=original_estimate.vehicle_plate,
         estimated_appointment_date=original_estimate.estimated_appointment_date,
         estimated_appointment_time=original_estimate.estimated_appointment_time,
         labor_cost=original_estimate.labor_cost,

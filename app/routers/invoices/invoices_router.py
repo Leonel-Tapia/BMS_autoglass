@@ -128,6 +128,7 @@ def generate_invoice_from_estimate(
         vehicle_vin=estimate.vehicle_vin,
         vehicle_make=estimate.vehicle_make,
         vehicle_model=estimate.vehicle_model,
+        vehicle_plate=estimate.vehicle_plate,
         glass_type=estimate.glass_type,
         window_position=estimate.window_position,
         service_type=estimate.service_type,
@@ -208,6 +209,7 @@ def update_invoice(
     vehicle_vin: Optional[str] = Form(None),
     vehicle_make: Optional[str] = Form(None),
     vehicle_model: Optional[str] = Form(None),
+    vehicle_plate: Optional[str] = Form(None),
     estimated_appointment_date: Optional[str] = Form(None),
     estimated_appointment_time: Optional[str] = Form(None),
     labor: float = Form(0.0),
@@ -254,6 +256,7 @@ def update_invoice(
         inv.vehicle_vin = vehicle_vin
         inv.vehicle_make = vehicle_make
         inv.vehicle_model = vehicle_model
+        inv.vehicle_plate = vehicle_plate
         
         # FIX 2026-09-19: NO sobreescribir con NULL si el form no envía valor
         # (evita borrar fecha y técnico por accidente)
@@ -477,6 +480,7 @@ def get_invoice_history(
             "year": year_value,
             "make": inv.vehicle_make or "",
             "model": inv.vehicle_model or "",
+            "plate": inv.vehicle_plate or "",
             "total": total,
             "service_type": inv.service_type or "",
             "status": inv.status or "PENDING",

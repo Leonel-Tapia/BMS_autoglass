@@ -11,7 +11,7 @@ class CallCenterService:
     def __init__(self, db: Session):
         self.db = db
 
-    def search_customers_dynamic(self, name: str = "", phone: str = ""):
+    def search_customers_dynamic(self, name: str = "", phone: str = "", plate: str = ""):
         clean_phone = "".join(filter(str.isdigit, phone))
         
         query = self.db.query(Customer)
@@ -32,6 +32,13 @@ class CallCenterService:
                     clean_db_col(Customer.contact_phone2).contains(clean_phone)
                 )
             )
+
+        if plate:
+            # Buscar customer_ids que tengan un estimado con esta placa (búsqueda parcial, case-insensitive)
+            plate_subquery = self.db.query(Estimate.customer_id).filter(
+                Estimate.vehicle_plate.ilike(f"%{plate}%")
+            ).subquery()
+            filters.append(Customer.id.in_(plate_subquery))
 
         if not filters:
             return []

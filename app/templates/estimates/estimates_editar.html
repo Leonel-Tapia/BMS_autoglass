@@ -134,11 +134,17 @@
                     <div class="section-title">Vehicle Details</div>
 
                     <div class="row g-2">
-                        <div class="col-12">
+                        <div class="col-6">
                             <label>VIN</label>
                             <input type="text" name="vehicle_vin" class="form-control" maxlength="17"
                             value="{{ estimate.vehicle_vin or '' }}"
                             oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')">
+                        </div>
+                        <div class="col-6">
+                            <label>Plate</label>
+                            <input type="text" name="vehicle_plate" class="form-control" maxlength="20"
+                            value="{{ estimate.vehicle_plate or '' }}"
+                            oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9\-]/g, '')">
                         </div>
                     </div>
 
@@ -258,7 +264,6 @@
 
                 </div>
             </div>
-
             <!-- RIGHT COLUMN: DETAILS & PARTS -->
             <div class="col-md-8">
                 <div class="section-box">
@@ -371,7 +376,6 @@
 </div>
 
 <datalist id="parts-list"></datalist>
-
 <script>
 const TAX_RATE = parseFloat("{{ company.general_sales_tax if company and company.general_sales_tax else 1.75 }}") / 100;
 const ROWS_PER_PAGE = 15;

@@ -136,11 +136,17 @@
                     <div class="section-title">Vehicle Details</div>
 
                     <div class="row g-2">
-                        <div class="col-12">
+                        <div class="col-6">
                             <label>VIN</label>
                             <input type="text" name="vehicle_vin" class="form-control" maxlength="17"
                             value="{{ estimate.vehicle_vin if estimate else '' }}"
                             oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')">
+                        </div>
+                        <div class="col-6">
+                            <label>Plate</label>
+                            <input type="text" name="vehicle_plate" class="form-control" maxlength="20"
+                            value="{{ estimate.vehicle_plate if estimate else '' }}"
+                            oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9\-]/g, '')">
                         </div>
                     </div>
 
@@ -272,7 +278,7 @@
                             <th style="width: 120px;">Part Number</th>
                             <th style="width: 180px;">Description</th>
                             <th style="width: 60px;">Qty</th>
-                            <th style="width: 80px;">Cost</th>
+                      <!--  <th style="width: 80px;">Cost</th>  OCULTO -->
                             <th style="width: 80px;">Price</th>
                             <th style="width: 60px;">Taxable</th>
                             <th style="width: 90px;">Tax Value</th>
@@ -354,7 +360,6 @@
 </div>
 
 <datalist id="parts-list"></datalist>
-
 <script>
 const TAX_RATE = parseFloat("{{ company.general_sales_tax if company and company.general_sales_tax else 1.75 }}") / 100;
 const ROWS_PER_PAGE = 15;
@@ -422,7 +427,7 @@ function addPartRow() {
         <td><input list="parts-list" name="product_name[]" class="form-control form-control-sm part-input"></td>
         <td><input type="text" name="description[]" class="form-control form-control-sm"></td>
         <td><input type="number" name="quantity[]" class="form-control form-control-sm" value="1" min="1" onchange="validateCell(this); updateTotals(); validateMainFields();"></td>
-        <td><input type="number" name="cost[]" class="form-control form-control-sm" step="0.01" min="0" onchange="validateCell(this); updateTotals();"></td>
+        <td style="display: none;"><input type="number" name="cost[]" class="form-control form-control-sm" step="0.01" min="0"></td>
         <td><input type="number" name="price[]" class="form-control form-control-sm" step="0.01" min="0" onchange="validateCell(this); recalculateTax(this); updateTotals();"></td>
         <td class="text-center"><input type="checkbox" name="is_taxable[]" checked onchange="recalculateTax(this); updateTotals();"></td>
         <td><input type="number" name="tax_amount[]" class="form-control form-control-sm" step="0.01" readonly></td>
@@ -467,12 +472,18 @@ document.addEventListener("input", function(e) {
         if (partsMap && partsMap[nags]) {
             const part = partsMap[nags];
             row.querySelector('input[name="description[]"]').value = part.description || "";
+            
+            // Asignar el costo al input oculto
             const costInput = row.querySelector('input[name="cost[]"]');
             costInput.value = part.cost || 0;
-            row.querySelector('input[name="price[]"]').value = part.price || 0;
-            costInput.focus();
-            costInput.select();
-            recalculateTax(row.querySelector('input[name="price[]"]'));
+            
+            // Asignar el precio, enfocar y seleccionar
+            const priceInput = row.querySelector('input[name="price[]"]');
+            priceInput.value = part.price || 0;
+            priceInput.focus();      
+            priceInput.select();     
+
+            recalculateTax(priceInput);
             updateTotals();
             validateMainFields();
             e.target.classList.remove("invalid-cell");
@@ -653,7 +664,6 @@ document.getElementById('model-input').addEventListener('input', function() {
         </div>
     </div>
 </div>
-
 <script>
 let tempSelectedDate = "";
 let tempSelectedTime = "";

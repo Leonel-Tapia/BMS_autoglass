@@ -1,4 +1,4 @@
-<!-- PATH: app/templates/call_center/callcenter_search.html | UPDATED: 2026-12-05 (full phone display) -->
+<!-- PATH: app/templates/call_center/callcenter_search.html | UPDATED: 2026-12-06 (plate search + display) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -55,6 +55,19 @@
             overflow: visible !important;
         }
 
+        .plate-badge {
+            font-size: 0.8em;
+            font-weight: 700;
+            padding: 3px 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #7dd3fc;
+            border-radius: 4px;
+            margin-right: 6px;
+        }
+
         .address-text {
             white-space: nowrap;
             overflow: hidden;
@@ -76,9 +89,13 @@
                         <label class="form-label small mb-0">Phone</label>
                         <input type="text" id="phoneInput" class="form-control form-control-sm" placeholder="222-222-2222">
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label class="form-label small mb-0">Name</label>
                         <input type="text" id="nameInput" class="form-control form-control-sm" placeholder="Search by name">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small mb-0">Plate</label>
+                        <input type="text" id="plateInput" class="form-control form-control-sm" placeholder="Search by plate" style="text-transform: uppercase;">
                     </div>
                 </form>
             </div>
@@ -90,6 +107,7 @@
     <script>
         const nameInput = document.getElementById("nameInput");
         const phoneInput = document.getElementById("phoneInput");
+        const plateInput = document.getElementById("plateInput");
         const resultsContainer = document.getElementById("resultsContainer");
         let timer = null;
 
@@ -108,13 +126,14 @@
         async function updateResults() {
             const name = nameInput.value.trim();
             const phone = phoneInput.value.trim();
+            const plate = plateInput.value.trim().toUpperCase();
 
-            if (!name && !phone.replace(/\D/g, '')) {
+            if (!name && !phone.replace(/\D/g, '') && !plate) {
                 resultsContainer.innerHTML = "";
                 return;
             }
 
-            const res = await fetch(`/call_center/search-json?name=${encodeURIComponent(name)}&phone=${encodeURIComponent(phone)}`);
+            const res = await fetch(`/call_center/search-json?name=${encodeURIComponent(name)}&phone=${encodeURIComponent(phone)}&plate=${encodeURIComponent(plate)}`);
             const data = await res.json();
             
             if (data && data.length > 0) {
@@ -138,6 +157,10 @@
                         ? `<a href="${telHref}" class="badge bg-primary text-decoration-none phone-badge me-2" title="Click to call">${formattedPhone}</a>`
                         : `<span class="badge bg-primary phone-badge me-2">No Phone</span>`;
 
+                    const plateHtml = c.plate
+                        ? `<span class="plate-badge" title="Vehicle Plate">${c.plate}</span>`
+                        : '';
+
                     return `
                     <div class="card mb-1 shadow-sm border-primary ${alertClass}">
                         <div class="card-body p-1 px-2">
@@ -150,6 +173,7 @@
                                         
                                         <small class="text-muted ms-2 d-flex align-items-center" style="font-size: 0.85em; min-width: 0; flex: 1 1 auto;">
                                             ${phoneHtml}
+                                            ${plateHtml}
                                             ${c.customer_type === 'DEALER' ? '<span class="badge me-2" style="font-size: 0.7em; background-color: #6f42c1; color: white;">DEALER</span>' : ''}
                                             <span class="address-text">| ${c.address || ''}, ${c.city || ''}${createdDateStr}</span>
                                         </small>
@@ -180,7 +204,7 @@
             }
         }
 
-        [nameInput, phoneInput].forEach(el => {
+        [nameInput, phoneInput, plateInput].forEach(el => {
             el.addEventListener('input', () => {
                 clearTimeout(timer);
                 timer = setTimeout(updateResults, 300);
