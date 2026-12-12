@@ -69,6 +69,26 @@ class Estimate(Base):
     
     notes = Column(Text)
 
+    # --- CAMPOS DE ASEGURADORA (INSURANCE) ---
+    insurance_company_id = Column(Integer, ForeignKey("insurance_companies.id", ondelete="SET NULL"), nullable=True, index=True)
+    insurance_claim_number = Column(String(100), nullable=True)
+    insurance_policy_number = Column(String(100), nullable=True)
+    insurance_adjuster_name = Column(String(200), nullable=True)
+    insurance_adjuster_phone = Column(String(50), nullable=True)
+    insurance_adjuster_email = Column(String(200), nullable=True)
+    insurance_claim_date = Column(Date, nullable=True)
+    date_of_loss = Column(Date, nullable=True)
+    insurance_amount = Column(DECIMAL(12, 2), default=0.00)
+    customer_amount = Column(DECIMAL(12, 2), default=0.00)
+    insurance_status = Column(String(30), nullable=True)
+
+    # --- CAMPOS ADAS Y TÉCNICOS (WINDSCREEN) ---
+    nags_part_number = Column(String(100), nullable=True)
+    glass_origin = Column(String(50), nullable=True) # OEM / Aftermarket / Recycled
+    adas_required = Column(Boolean, default=False)
+    adas_method = Column(String(50), nullable=True) # Static / Dynamic / Both
+    adas_scan_reference = Column(String(255), nullable=True)
+
     # Relaciones
     details = relationship("EstimateDetail", backref="estimate", cascade="all, delete-orphan")
 

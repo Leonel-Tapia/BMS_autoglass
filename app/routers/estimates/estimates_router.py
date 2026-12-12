@@ -14,6 +14,7 @@ from app.models.inventory.year_model import Year
 from app.models.inventory.time_model import TimeCatalog
 from app.models.invoices.invoice_model import Invoice
 from app.models.company.company import Company
+from app.models.invoices.insurance_company_model import InsuranceCompany
 
 router = APIRouter(
     prefix="/estimates",
@@ -138,6 +139,7 @@ def create_estimate_view(
     years = db.query(Year).order_by(Year.year.desc()).all()
     times = db.query(TimeCatalog).order_by(TimeCatalog.time_value.asc()).all()
     company = db.query(Company).first()
+    insurances = db.query(InsuranceCompany).order_by(InsuranceCompany.name.asc()).all()
 
     return templates.TemplateResponse(
         request=request,
@@ -148,7 +150,8 @@ def create_estimate_view(
             "years": years,
             "times": times,
             "company": company,
-            "origin": origin
+            "origin": origin,
+            "insurances": insurances
         }
     )
 
@@ -175,6 +178,7 @@ def edit_estimate_view(
     years = db.query(Year).order_by(Year.year.desc()).all()
     times = db.query(TimeCatalog).order_by(TimeCatalog.time_value.asc()).all()
     company = db.query(Company).first()
+    insurances = db.query(InsuranceCompany).order_by(InsuranceCompany.name.asc()).all()
 
     # Capturar de donde viene el usuario (Referer o parametro next)
     referer = next or request.headers.get("referer")
@@ -191,7 +195,8 @@ def edit_estimate_view(
             "company": company,
             "origin": origin,
             "selected_date": selected_date,
-        "next": referer or ""
+            "next": referer or "",
+            "insurances": insurances
         }
     )
 
@@ -264,6 +269,23 @@ def save_estimate(
     price: List[str] = Form([], alias="price[]"),
     is_taxable: List[str] = Form(None, alias="is_taxable[]"),
     tax_amount: List[str] = Form([], alias="tax_amount[]"),
+    # NUEVOS CAMPOS INSURANCE Y ADAS
+    insurance_company_id: Optional[str] = Form(None),
+    insurance_claim_number: Optional[str] = Form(None),
+    insurance_policy_number: Optional[str] = Form(None),
+    insurance_adjuster_name: Optional[str] = Form(None),
+    insurance_adjuster_phone: Optional[str] = Form(None),
+    insurance_adjuster_email: Optional[str] = Form(None),
+    insurance_claim_date: Optional[str] = Form(None),
+    date_of_loss: Optional[str] = Form(None),
+    insurance_amount: Optional[str] = Form(None),
+    customer_amount: Optional[str] = Form(None),
+    insurance_status: Optional[str] = Form(None),
+    nags_part_number: Optional[str] = Form(None),
+    glass_origin: Optional[str] = Form(None),
+    adas_required: Optional[str] = Form(None),
+    adas_method: Optional[str] = Form(None),
+    adas_scan_reference: Optional[str] = Form(None),
     db: Session = Depends(get_db)
 ):
     current_username = request.session.get("username")
@@ -299,7 +321,24 @@ def save_estimate(
         alt_contact_relation=alt_relationship,
         mobile_fee_override=(mobile_fee_override == "true"),
         status="Estimate",
-        operator_username=current_username
+        operator_username=current_username,
+        # GUARDAR INSURANCE Y ADAS
+        insurance_company_id=_safe_int(insurance_company_id) if insurance_company_id else None,
+        insurance_claim_number=insurance_claim_number,
+        insurance_policy_number=insurance_policy_number,
+        insurance_adjuster_name=insurance_adjuster_name,
+        insurance_adjuster_phone=insurance_adjuster_phone,
+        insurance_adjuster_email=insurance_adjuster_email,
+        insurance_claim_date=insurance_claim_date if insurance_claim_date else None,
+        date_of_loss=date_of_loss if date_of_loss else None,
+        insurance_amount=_safe_float(insurance_amount),
+        customer_amount=_safe_float(customer_amount),
+        insurance_status=insurance_status,
+        nags_part_number=nags_part_number,
+        glass_origin=glass_origin,
+        adas_required=(adas_required == "on"),
+        adas_method=adas_method,
+        adas_scan_reference=adas_scan_reference
     )
     db.add(new_estimate)
     db.commit()
@@ -395,6 +434,23 @@ def update_estimate(
     price: List[str] = Form([], alias="price[]"),
     is_taxable: List[str] = Form(None, alias="is_taxable[]"),
     tax_amount: List[str] = Form([], alias="tax_amount[]"),
+    # NUEVOS CAMPOS INSURANCE Y ADAS
+    insurance_company_id: Optional[str] = Form(None),
+    insurance_claim_number: Optional[str] = Form(None),
+    insurance_policy_number: Optional[str] = Form(None),
+    insurance_adjuster_name: Optional[str] = Form(None),
+    insurance_adjuster_phone: Optional[str] = Form(None),
+    insurance_adjuster_email: Optional[str] = Form(None),
+    insurance_claim_date: Optional[str] = Form(None),
+    date_of_loss: Optional[str] = Form(None),
+    insurance_amount: Optional[str] = Form(None),
+    customer_amount: Optional[str] = Form(None),
+    insurance_status: Optional[str] = Form(None),
+    nags_part_number: Optional[str] = Form(None),
+    glass_origin: Optional[str] = Form(None),
+    adas_required: Optional[str] = Form(None),
+    adas_method: Optional[str] = Form(None),
+    adas_scan_reference: Optional[str] = Form(None),
     db: Session = Depends(get_db)
 ):
     target_id = estimate_id
@@ -429,6 +485,24 @@ def update_estimate(
         est.alt_contact_phone = alt_phone
         est.alt_contact_relation = alt_relationship
         est.mobile_fee_override = (mobile_fee_override == "true")
+        
+        # ACTUALIZAR INSURANCE Y ADAS
+        est.insurance_company_id = _safe_int(insurance_company_id) if insurance_company_id else None
+        est.insurance_claim_number = insurance_claim_number
+        est.insurance_policy_number = insurance_policy_number
+        est.insurance_adjuster_name = insurance_adjuster_name
+        est.insurance_adjuster_phone = insurance_adjuster_phone
+        est.insurance_adjuster_email = insurance_adjuster_email
+        est.insurance_claim_date = insurance_claim_date if insurance_claim_date else None
+        est.date_of_loss = date_of_loss if date_of_loss else None
+        est.insurance_amount = _safe_float(insurance_amount)
+        est.customer_amount = _safe_float(customer_amount)
+        est.insurance_status = insurance_status
+        est.nags_part_number = nags_part_number
+        est.glass_origin = glass_origin
+        est.adas_required = (adas_required == "on")
+        est.adas_method = adas_method
+        est.adas_scan_reference = adas_scan_reference
         
         db.query(EstimateDetail).filter(EstimateDetail.estimate_id == target_id).delete()
         db.commit()

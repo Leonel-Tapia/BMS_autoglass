@@ -197,76 +197,175 @@
                     </div>
                 </div>
 
+                
+
+                
+
+                
+            </div>
+
+            <div class="col-md-8">
                 <div class="section-box" style="padding:4px 6px;">
-                    <div class="section-title">Schedule Appointment</div>
-
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <label class="mb-0 fw-bold">Date & Day</label>
-                        <div class="highlight-date-box">
-                            <span id="day-of-week" class="fw-bold text-dark" style="font-size: 0.75rem;"></span>
+                    <div class="section-title">Schedule & Service</div>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-4">
+                            <label class="mb-0 fw-bold">Date & Day</label>
+                            <div class="highlight-date-box w-100 justify-content-between">
+                                <span id="day-of-week" class="fw-bold text-dark" style="font-size: 0.75rem;"></span>
+                                <input type="text" id="appointment-date" readonly
+                                       class="form-control form-control-sm border-0 bg-transparent p-0 shadow-none text-end"
+                                       placeholder="Click to select..."
+                                       value="{{ estimate.estimated_appointment_date if estimate else '' }}"
+                                       style="height:auto;">
+                            </div>
+                            <input type="hidden" id="appointment-date-hidden" name="estimated_appointment_date" value="{{ estimate.estimated_appointment_date if estimate else '' }}">
                         </div>
-                    </div>
-
-                    <input type="hidden" id="appointment-date-hidden" name="estimated_appointment_date" value="{{ estimate.estimated_appointment_date if estimate else '' }}">
-                    <input type="text" id="appointment-date" readonly
-                           class="form-control form-control-sm border-primary" style="height:26px; background-color: #f8fafc; cursor: pointer;"
-                           placeholder="Click to select date..."
-                           value="{{ estimate.estimated_appointment_date if estimate else '' }}">
-                    
-                    <label class="mb-0 mt-1">Time</label>
-
-                    <input id="time-display" class="form-control form-control-sm"
-                           style="height:26px; cursor:pointer;" placeholder="Select time..."
-                           value="{{ estimate.estimated_appointment_time.strftime('%H:%M') if estimate and estimate.estimated_appointment_time else '' }}"
-                           readonly>
-
-                    <input type="hidden" id="time-hidden" name="estimated_appointment_time"
-                           value="{{ estimate.estimated_appointment_time if estimate else '' }}">
-                </div>
-
-                <div class="row g-2">
-
-                    <div class="col-6">
-                        <div class="section-box" style="padding:4px 6px;">
-                            <div class="section-title">Service Type</div>
-
+                        <div class="col-2">
+                            <label class="mb-0 fw-bold">Time</label>
+                            <input id="time-display" class="form-control form-control-sm text-center"
+                                   style="height:26px; cursor:pointer;" placeholder="Select..."
+                                   value="{{ estimate.estimated_appointment_time.strftime('%H:%M') if estimate and estimate.estimated_appointment_time else '' }}"
+                                   readonly>
+                            <input type="hidden" id="time-hidden" name="estimated_appointment_time"
+                                   value="{{ estimate.estimated_appointment_time if estimate else '' }}">
+                        </div>
+                        <div class="col-2">
+                            <label class="mb-0 fw-bold">Service</label>
                             <select name="service_type" id="service_type" class="form-control form-control-sm" style="height:26px;" onchange="updateTotals(); validateMainFields();">
                                 <option value="">-- Select --</option>
                                 <option value="SHOP" {% if estimate and estimate.service_type == 'SHOP' %}selected{% endif %}>SHOP</option>
                                 <option value="MOVIL" {% if estimate and estimate.service_type == 'MOVIL' %}selected{% endif %}>MOVIL</option>
                             </select>
                         </div>
-                    </div>
-
-                    <div class="col-6">
-                        <div class="section-box" style="padding:4px 6px;">
-                            <div class="section-title">Special Client (no mobile fee)</div>
-
-                            <div class="d-flex align-items-center" style="gap:10px;">
-                                <label class="mb-0">
-                                    <input type="radio" name="mobile_fee_override" value="true"
-                                           {% if estimate and estimate.mobile_fee_override %}checked{% endif %}
-                                           onchange="updateTotals()">
-                                    TRUE
+                        <div class="col-4">
+                            <label class="mb-0 fw-bold" title="Special Client (no mobile fee)">Special Client (no mobile fee)</label>
+                            <div class="d-flex align-items-center border rounded px-2 py-1" style="height:26px; background:#f8fafc;">
+                                <label class="mb-0 me-3 d-flex align-items-center" style="gap: 4px; cursor:pointer;">
+                                    <input type="radio" name="mobile_fee_override" value="true" {% if estimate and estimate.mobile_fee_override %}checked{% endif %} onchange="updateTotals()"> TRUE
                                 </label>
-
-                                <label class="mb-0">
-                                    <input type="radio" name="mobile_fee_override" value="false"
-                                           {% if not estimate or not estimate.mobile_fee_override %}checked{% endif %}
-                                           onchange="updateTotals()">
-                                    FALSE
+                                <label class="mb-0 d-flex align-items-center" style="gap: 4px; cursor:pointer;">
+                                    <input type="radio" name="mobile_fee_override" value="false" {% if not estimate or not estimate.mobile_fee_override %}checked{% endif %} onchange="updateTotals()"> FALSE
                                 </label>
                             </div>
-
-                            <input type="hidden" id="special_discount" name="special_discount"
-                                   value="{{ estimate.special_discount if estimate else '0.00' }}">
                         </div>
                     </div>
-
                 </div>
-            </div>
 
-            <div class="col-md-8">
+                <!-- --- INSURANCE & ADAS SECTION --- -->
+                <details class="section-box" style="padding:4px 6px;">
+                    <summary class="section-title" style="cursor: pointer; outline: none; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                        <span>🛡️ Insurance & ADAS Details</span>
+                        <span style="color: #0d6efd; font-size: 10px;">▼</span>
+                    </summary>
+                    
+                    <div class="mt-2">
+                        <div class="mt-2">
+                            <label class="mb-0 text-muted" style="font-size:0.65rem;">Insurance Company</label>
+                            <select name="insurance_company_id" class="form-control form-control-sm mb-1" style="height:26px;">
+                                <option value="">-- Self Pay / None --</option>
+                                {% for ins in insurances %}
+                                    <option value="{{ ins.id }}" {% if estimate and estimate.insurance_company_id == ins.id %}selected{% endif %}>{{ ins.name }}</option>
+                                {% endfor %}
+                            </select>
+
+                            <div class="row g-1">
+                                <div class="col-6">
+                                    <label class="mb-0 text-muted" style="font-size:0.65rem;">Claim Number</label>
+                                    <input type="text" name="insurance_claim_number" class="form-control form-control-sm" value="{{ estimate.insurance_claim_number if estimate else '' }}">
+                                </div>
+                                <div class="col-6">
+                                    <label class="mb-0 text-muted" style="font-size:0.65rem;">Policy Number</label>
+                                    <input type="text" name="insurance_policy_number" class="form-control form-control-sm" value="{{ estimate.insurance_policy_number if estimate else '' }}">
+                                </div>
+                            </div>
+
+                            <div class="row g-1 mt-1">
+                                <div class="col-6">
+                                    <label class="mb-0 text-muted" style="font-size:0.65rem;">Date of Loss</label>
+                                    <input type="date" name="date_of_loss" class="form-control form-control-sm" value="{{ estimate.date_of_loss if estimate and estimate.date_of_loss else '' }}">
+                                </div>
+                                <div class="col-6">
+                                    <label class="mb-0 text-muted" style="font-size:0.65rem;">Claim Date</label>
+                                    <input type="date" name="insurance_claim_date" class="form-control form-control-sm" value="{{ estimate.insurance_claim_date if estimate and estimate.insurance_claim_date else '' }}">
+                                </div>
+                            </div>
+
+                            <div class="row g-1 mt-1">
+                                <div class="col-4">
+                                    <label class="mb-0 text-muted" style="font-size:0.65rem;">Adjuster Name</label>
+                                    <input type="text" name="insurance_adjuster_name" class="form-control form-control-sm" value="{{ estimate.insurance_adjuster_name if estimate else '' }}">
+                                </div>
+                                <div class="col-4">
+                                    <label class="mb-0 text-muted" style="font-size:0.65rem;">Adjuster Phone</label>
+                                    <input type="text" name="insurance_adjuster_phone" class="form-control form-control-sm" value="{{ estimate.insurance_adjuster_phone if estimate else '' }}">
+                                </div>
+                                <div class="col-4">
+                                    <label class="mb-0 text-muted" style="font-size:0.65rem;">Adjuster Email</label>
+                                    <input type="text" name="insurance_adjuster_email" class="form-control form-control-sm" value="{{ estimate.insurance_adjuster_email if estimate else '' }}">
+                                </div>
+                            </div>
+
+                            <div class="row g-1 mt-1 p-2 bg-light rounded border">
+                                <div class="col-4">
+                                    <label class="mb-0 text-primary fw-bold" style="font-size:0.65rem;">Insurance Pays</label>
+                                    <input type="number" step="0.01" name="insurance_amount" class="form-control form-control-sm text-end fw-bold" value="{{ estimate.insurance_amount if estimate else '0.00' }}">
+                                </div>
+                                <div class="col-4">
+                                    <label class="mb-0 text-primary fw-bold" style="font-size:0.65rem;">Cust. Deductible</label>
+                                    <input type="number" step="0.01" name="customer_amount" class="form-control form-control-sm text-end fw-bold" value="{{ estimate.customer_amount if estimate else '0.00' }}">
+                                </div>
+                                <div class="col-4">
+                                    <label class="mb-0 text-muted" style="font-size:0.65rem;">Status</label>
+                                    <select name="insurance_status" class="form-control form-control-sm">
+                                        <option value="">-- None --</option>
+                                        <option value="Pending" {% if estimate and estimate.insurance_status == 'Pending' %}selected{% endif %}>Pending</option>
+                                        <option value="Approved" {% if estimate and estimate.insurance_status == 'Approved' %}selected{% endif %}>Approved</option>
+                                        <option value="Denied" {% if estimate and estimate.insurance_status == 'Denied' %}selected{% endif %}>Denied</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row g-1 mt-2 p-2 bg-light rounded border">
+                                <div class="col-12 mb-1">
+                                    <span class="badge bg-secondary">Technical / Windshield</span>
+                                </div>
+                                <div class="col-4">
+                                    <label class="mb-0 text-muted" style="font-size:0.65rem;">NAGS Part #</label>
+                                    <input type="text" name="nags_part_number" class="form-control form-control-sm" value="{{ estimate.nags_part_number if estimate else '' }}">
+                                </div>
+                                <div class="col-4">
+                                    <label class="mb-0 text-muted" style="font-size:0.65rem;">Glass Origin</label>
+                                    <select name="glass_origin" class="form-control form-control-sm">
+                                        <option value="">-- Select --</option>
+                                        <option value="OEM" {% if estimate and estimate.glass_origin == 'OEM' %}selected{% endif %}>OEM</option>
+                                        <option value="Aftermarket" {% if estimate and estimate.glass_origin == 'Aftermarket' %}selected{% endif %}>Aftermarket</option>
+                                        <option value="Recycled" {% if estimate and estimate.glass_origin == 'Recycled' %}selected{% endif %}>Recycled</option>
+                                    </select>
+                                </div>
+                                <div class="col-4 d-flex align-items-center">
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" name="adas_required" id="adas_required" {% if estimate and estimate.adas_required %}checked{% endif %}>
+                                        <label class="form-check-label fw-bold" for="adas_required" style="font-size:0.7rem;">ADAS Required?</label>
+                                    </div>
+                                </div>
+                                <div class="col-6 mt-1">
+                                    <label class="mb-0 text-muted" style="font-size:0.65rem;">ADAS Method</label>
+                                    <select name="adas_method" class="form-control form-control-sm">
+                                        <option value="">-- None --</option>
+                                        <option value="Static" {% if estimate and estimate.adas_method == 'Static' %}selected{% endif %}>Static</option>
+                                        <option value="Dynamic" {% if estimate and estimate.adas_method == 'Dynamic' %}selected{% endif %}>Dynamic</option>
+                                        <option value="Both" {% if estimate and estimate.adas_method == 'Both' %}selected{% endif %}>Both</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 mt-1">
+                                    <label class="mb-0 text-muted" style="font-size:0.65rem;">ADAS Scan Ref</label>
+                                    <input type="text" name="adas_scan_reference" class="form-control form-control-sm" value="{{ estimate.adas_scan_reference if estimate else '' }}">
+                                </div>
+                            </div>
+                        </div>
+                </details>
+                <!-- --- END INSURANCE SECTION --- -->
+
                 <div class="section-box">
                     <div class="section-title">
                         Estimate Details — Page <span id="page-number">1</span>
