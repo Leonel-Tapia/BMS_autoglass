@@ -475,9 +475,11 @@ def estimates_not_done_view(
         try:
             end_date = datetime.strptime(to_date, "%Y-%m-%d").date()
         except ValueError:
-            end_date = date.today()
+            end_date = date.today() + timedelta(days=4)
     else:
-        end_date = date.today()
+        # Si no se especifica fecha fin, sumamos 4 días a la fecha de inicio (o a hoy si no hay inicio)
+        base_date = start_date if from_date else date.today()
+        end_date = base_date + timedelta(days=4)
 
     # Asegurar que start <= end
     if start_date > end_date:
@@ -490,7 +492,7 @@ def estimates_not_done_view(
         .outerjoin(Year, Estimate.vehicle_year_id == Year.id)
         .filter(Estimate.estimated_appointment_date >= start_date)
         .filter(Estimate.estimated_appointment_date <= end_date)
-        .filter(Estimate.status != "Confirmed")
+        .filter((Estimate.status != "Confirmed") | (Estimate.status == None))
     )
 
     # 3. Filtro por tipo de servicio
@@ -518,7 +520,7 @@ def estimates_not_done_view(
         db.query(Estimate)
         .filter(Estimate.estimated_appointment_date >= start_date)
         .filter(Estimate.estimated_appointment_date <= end_date)
-        .filter(Estimate.status != "Confirmed")
+        .filter((Estimate.status != "Confirmed") | (Estimate.status == None))
         .all()
     )
     total_count = len(all_results)
@@ -606,9 +608,11 @@ def estimates_done_view(
         try:
             end_date = datetime.strptime(to_date, "%Y-%m-%d").date()
         except ValueError:
-            end_date = date.today()
+            end_date = date.today() + timedelta(days=4)
     else:
-        end_date = date.today()
+        # Si no se especifica fecha fin, sumamos 4 días a la fecha de inicio (o a hoy si no hay inicio)
+        base_date = start_date if from_date else date.today()
+        end_date = base_date + timedelta(days=4)
 
     if start_date > end_date:
         start_date, end_date = end_date, start_date
@@ -620,7 +624,7 @@ def estimates_done_view(
         .outerjoin(Year, Estimate.vehicle_year_id == Year.id)
         .filter(Estimate.estimated_appointment_date >= start_date)
         .filter(Estimate.estimated_appointment_date <= end_date)
-        .filter(Estimate.status == "Confirmed")
+        .filter(func.lower(Estimate.status) == "confirmed")
     )
 
     # 3. Filtro por tipo de servicio
@@ -648,7 +652,7 @@ def estimates_done_view(
         db.query(Estimate)
         .filter(Estimate.estimated_appointment_date >= start_date)
         .filter(Estimate.estimated_appointment_date <= end_date)
-        .filter(Estimate.status == "Confirmed")
+        .filter(func.lower(Estimate.status) == "confirmed")
         .all()
     )
     total_count = len(all_results)
