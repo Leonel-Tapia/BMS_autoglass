@@ -19,6 +19,7 @@ from app.models.inventory.year_model import Year
 from app.models.inventory.time_model import TimeCatalog
 from app.models.company.company import Company
 from app.models.company.user import User
+from app.models.invoices.insurance_company_model import InsuranceCompany
 
 # ===== IMPORTACIONES PARA PDF =====
 from io import BytesIO
@@ -97,7 +98,8 @@ def view_invoice(
             "activities": activities,
             "technician_name": technician_name,
             "technicians": technicians,
-            "user_role": user_role
+            "user_role": user_role,
+            "insurances": db.query(InsuranceCompany).order_by(InsuranceCompany.name.asc()).all()
         }
     )
 
@@ -159,7 +161,24 @@ def generate_invoice_from_estimate(
         payment_method2=estimate.payment_method2,
         payment_amount2=estimate.payment_amount2,
         payment_status=estimate.payment_status or "PENDING",
-        notes=estimate.notes
+        notes=estimate.notes,
+        # COPIAR INSURANCE Y ADAS DESDE EL ESTIMADO
+        insurance_company_id=getattr(estimate, "insurance_company_id", None),
+        insurance_claim_number=getattr(estimate, "insurance_claim_number", None),
+        insurance_policy_number=getattr(estimate, "insurance_policy_number", None),
+        insurance_adjuster_name=getattr(estimate, "insurance_adjuster_name", None),
+        insurance_adjuster_phone=getattr(estimate, "insurance_adjuster_phone", None),
+        insurance_adjuster_email=getattr(estimate, "insurance_adjuster_email", None),
+        insurance_claim_date=getattr(estimate, "insurance_claim_date", None),
+        date_of_loss=getattr(estimate, "date_of_loss", None),
+        insurance_amount=getattr(estimate, "insurance_amount", 0.0),
+        customer_amount=getattr(estimate, "customer_amount", 0.0),
+        insurance_status=getattr(estimate, "insurance_status", None),
+        nags_part_number=getattr(estimate, "nags_part_number", None),
+        glass_origin=getattr(estimate, "glass_origin", None),
+        adas_required=getattr(estimate, "adas_required", False),
+        adas_method=getattr(estimate, "adas_method", None),
+        adas_scan_reference=getattr(estimate, "adas_scan_reference", None)
     )
     
     db.add(new_invoice)
@@ -245,6 +264,12 @@ def update_invoice(
     insurance_amount: Optional[str] = Form(None),
     insurance_status: Optional[str] = Form(None),
     customer_amount: Optional[str] = Form(None),
+    # NUEVOS CAMPOS ADAS
+    nags_part_number: Optional[str] = Form(None),
+    glass_origin: Optional[str] = Form(None),
+    adas_required: Optional[str] = Form(None),
+    adas_method: Optional[str] = Form(None),
+    adas_scan_reference: Optional[str] = Form(None),
     db: Session = Depends(get_db)
 ):
     target_id = invoice_id
@@ -364,6 +389,13 @@ def update_invoice(
                 # insurance_status: string o None
                 inv.insurance_status = (insurance_status or "").strip() or None
 
+                # CAMPOS ADAS (se guardan siempre que haya insurance)
+                inv.nags_part_number = (nags_part_number or "").strip() or None
+                inv.glass_origin = (glass_origin or "").strip() or None
+                inv.adas_required = (str(adas_required).lower() in ["on", "true", "1"])
+                inv.adas_method = (adas_method or "").strip() or None
+                inv.adas_scan_reference = (adas_scan_reference or "").strip() or None
+
             else:
                 # Si se desmarca el checkbox, limpiar todos los campos
                 inv.insurance_company_id = None
@@ -375,6 +407,12 @@ def update_invoice(
                 inv.insurance_amount = Decimal("0.00")
                 inv.insurance_status = None
                 inv.customer_amount = Decimal("0.00")
+                # Limpiar ADAS también
+                inv.nags_part_number = None
+                inv.glass_origin = None
+                inv.adas_required = False
+                inv.adas_method = None
+                inv.adas_scan_reference = None
         # ============================================================
         
         db.query(InvoiceItem).filter(InvoiceItem.invoice_id == target_id).delete()

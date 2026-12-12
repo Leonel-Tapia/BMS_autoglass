@@ -68,12 +68,23 @@
             letter-spacing: 0.5px;
             box-shadow: 0 2px 4px rgba(13, 110, 253, 0.3);
         }
+    
+        /* Compactar filas de la tabla principal */
+        .table-compact td {
+            padding-top: 2px !important;
+            padding-bottom: 2px !important;
+            vertical-align: middle !important;
+        }
+        .table-compact th {
+            padding-top: 4px !important;
+            padding-bottom: 4px !important;
+        }
     </style>
 </head>
 <body class="bg-light">
 
-    <div class="container-fluid py-2">
-        <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="container-fluid py-1">
+        <div class="d-flex justify-content-between align-items-center mb-1">
             <div>
                 <h3 class="mb-0 fs-5">Invoices / Workshop</h3>
             </div>
@@ -84,8 +95,8 @@
             </div>
         </div>
 
-        <div class="card shadow-sm mb-2">
-            <div class="card-body bg-white py-2 px-3">
+        <div class="card shadow-sm mb-1">
+            <div class="card-body bg-white py-1 px-2">
                 <form method="get" action="/invoices/workshop" id="filterForm" class="row align-items-center g-2">
                     <input type="hidden" name="status_filter" id="status_filter_input" value="{{ status_filter | default('all') }}">
                     <input type="hidden" name="tech_filter" id="tech_filter_input" value="{{ tech_filter | default('all') }}">
@@ -164,8 +175,8 @@
         </div>
 
         <!-- ROUTE OPTIMIZER TOOLBAR -->
-        <div class="card shadow-sm mb-2 border-primary">
-            <div class="card-body bg-white py-2 px-3">
+        <div class="card shadow-sm mb-1 border-primary">
+            <div class="card-body bg-white py-1 px-2">
                 <div class="row align-items-center g-2">
                     <div class="col-auto">
                         <label for="technicianSelect" class="col-form-label fw-bold small">
@@ -257,7 +268,7 @@
         <div class="card shadow-sm">
             <div class="card-body p-0">
                 <div class="table-responsive scroll-4-rows">
-                    <table class="table table-hover table-striped table-sm align-middle mb-0 small">
+                    <table class="table table-hover table-striped table-sm align-middle mb-0 small table-compact" style="font-size: 0.75rem;">
                         <thead class="table-dark">
                             <tr>
                                 <th class="py-2 text-nowrap">#</th>

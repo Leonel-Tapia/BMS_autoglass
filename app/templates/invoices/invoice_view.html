@@ -8,6 +8,8 @@
 
     <style>
         body { background: #fffcf5; font-size: 0.75rem; margin-bottom: 140px; }
+        #partsTable td, #partsTable th { padding-top: 2px !important; padding-bottom: 2px !important; }
+        .section-box { margin-bottom: 2px !important; }
         .top-header { background: #0d6e6e; color: white; padding: 10px; border-radius: 4px; margin-bottom: 10px; }
         .section-box { background: white; padding: 6px 8px 4px 8px; border-radius: 4px; margin-bottom: 4px; border: 1px solid #0d6e6e; }
         .section-title { color: #0d6e6e; font-weight: bold; font-size: 0.7rem; text-transform: uppercase; border-bottom: 1px solid #a8d5d5; margin-bottom: 6px; padding-bottom: 2px; }
@@ -175,7 +177,7 @@
         .info-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
+            gap: 4px;
         }
 
         @media (max-width: 768px) {
@@ -186,7 +188,7 @@
 
         .info-box {
             background: #f8f9fa;
-            padding: 6px 10px;
+            padding: 4px 8px;
             border-radius: 4px;
             border-left: 3px solid #0d6e6e;
         }
@@ -406,6 +408,17 @@
         </div>
 
         <div class="text-end d-flex align-items-center" style="gap: 15px;">
+            <div class="d-flex align-items-center" style="gap: 8px; background: #f0f8ff; padding: 4px 10px; border-radius: 4px;">
+                <strong style="font-size:0.75rem; color: #0d6e6e;">Assign Tech:</strong>
+                <select name="technician_id" class="form-select form-select-sm" style="width:auto; min-width:130px; font-size:0.75rem; height:28px;" {% if readonly %}disabled{% endif %}>
+                    <option value="">Unassigned</option>
+                    {% for tech in technicians %}
+                        <option value="{{ tech.id }}" {% if invoice.technician_id == tech.id %}selected{% endif %}>
+                            {{ tech.full_name or tech.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
             <small>Today: <span id="current-date"></span></small>
         </div>
     </div>
@@ -424,24 +437,7 @@
         <input type="hidden" name="alt_phone" id="alt_phone" value="{{ invoice.alt_contact_phone or '' }}">
         <input type="hidden" name="alt_relationship" id="alt_relationship" value="{{ invoice.alt_contact_relation or '' }}">
 
-        <div class="row g-2 mb-2">
-            <div class="col-md-6 offset-md-6">
-                <div class="d-flex align-items-center justify-content-end" style="gap: 10px; background: #f0f8ff; padding: 6px 12px; border-radius: 4px; border: 1px solid #0d6e6e;">
-                    <strong style="font-size:0.8rem;">Assign Technician:</strong>
-                    <select name="technician_id" class="form-select form-select-sm" style="width:auto; min-width:150px; font-size:0.8rem; height:30px;" {% if readonly %}disabled{% endif %}>
-                        <option value="">Unassigned</option>
-                        {% for tech in technicians %}
-                            <option value="{{ tech.id }}" {% if invoice.technician_id == tech.id %}selected{% endif %}>
-                                {{ tech.full_name or tech.username }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                    {% if not readonly %}
-                        <small class="text-muted" style="font-size:0.65rem;">(select and Update)</small>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
+
 
         <div class="section-box">
             <div class="section-title">Invoice Information</div>
@@ -478,7 +474,7 @@
 
                 <div class="info-box">
                     <label>Vehicle</label>
-                    <div class="value">
+                    <div class="value" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
                         <div class="vehicle-field">
                             <span class="field-label">VIN:</span>
                             <input type="text" name="vehicle_vin" class="form-control form-control-sm" maxlength="17"
@@ -676,132 +672,144 @@
         {% endif %}
 
         <!-- INSURANCE SECTION -->
-        {% if can_edit_insurance %}
-        <div class="insurance-box" id="insurance-section">
-            <div class="section-title">🏢 Insurance Information</div>
+        <details class="insurance-box" style="padding:4px 6px; border-color: #0078D4; cursor: pointer;" {% if invoice.insurance_company_id %}open{% endif %}>
+            <summary class="section-title" style="color: #0078D4; border-bottom: 1px solid #b6d4fe; display: flex; justify-content: space-between; align-items: center; outline: none; list-style: none;">
+                <span>🏢 Insurance & ADAS Details</span>
+                <span style="color: #0078D4; font-size: 10px;">▼</span>
+            </summary>
+            
+            <div class="mt-2">
+                <div class="d-flex align-items-center mb-2" style="gap: 15px; flex-wrap: wrap;">
+                    <label class="warranty-check" style="color: #0078D4;">
+                        <input type="checkbox" name="has_insurance" id="insurance_checkbox"
+                               {% if invoice.insurance_company_id %}checked{% endif %}
+                               onchange="toggleInsuranceFields()">
+                        🏢 This invoice is covered by insurance
+                    </label>
+                    <span id="insurance_status_label" style="font-size: 0.8rem; color: #0078D4; font-weight: bold;">
+                        {% if invoice.insurance_company_id %}Marked as INSURANCE{% else %}(no insurance){% endif %}
+                    </span>
+                </div>
 
-            <div class="d-flex align-items-center" style="gap: 15px; flex-wrap: wrap;">
-                <label class="warranty-check" style="color: #0078D4;">
-                    <input type="checkbox" name="has_insurance" id="insurance_checkbox"
-                           {% if invoice.insurance_company_id %}checked{% endif %}
-                           onchange="toggleInsuranceFields()">
-                    🏢 This invoice is covered by insurance
-                </label>
-                <span id="insurance_status_label" style="font-size: 0.8rem; color: #0078D4; font-weight: bold;">
-                    {% if invoice.insurance_company_id %}Marked as INSURANCE{% else %}(no insurance){% endif %}
-                </span>
-            </div>
+                <div class="insurance-fields" id="insurance_fields" style="{% if not invoice.insurance_company_id %}display: none;{% endif %}">
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label for="insurance_company_id">Insurance Company *</label>
+                            <select name="insurance_company_id" id="insurance_company_id" class="form-control form-control-sm">
+                                <option value="">-- Select --</option>
+                                {% for ins in insurances %}
+                                    <option value="{{ ins.id }}" {% if invoice.insurance_company_id == ins.id %}selected{% endif %}>
+                                        {{ ins.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="insurance_claim_number">Claim #</label>
+                            <input type="text" name="insurance_claim_number" id="insurance_claim_number"
+                                   class="form-control form-control-sm" value="{{ invoice.insurance_claim_number or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="insurance_claim_date">Claim Date</label>
+                            <input type="date" name="insurance_claim_date" id="insurance_claim_date"
+                                   class="form-control form-control-sm"
+                                   value="{{ invoice.insurance_claim_date.strftime('%Y-%m-%d') if invoice.insurance_claim_date else '' }}">
+                        </div>
 
-            <div class="insurance-fields" id="insurance_fields" style="{% if not invoice.insurance_company_id %}display: none;{% endif %}">
-                <div class="row g-2">
-                    <div class="col-md-4">
-                        <label for="insurance_company_id">Insurance Company *</label>
-                        <select name="insurance_company_id" id="insurance_company_id" class="form-control form-control-sm">
-                            <option value="">-- Select --</option>
-                            {% if invoice.insurance_company %}
-                                <option value="{{ invoice.insurance_company.id }}" selected>
-                                    {{ invoice.insurance_company.name }}
-                                </option>
-                            {% endif %}
-                        </select>
-                        <small class="text-muted" style="font-size:0.65rem;">
-                            <a href="/insurance/companies/add?return_url=/invoices/view/{{ invoice.id }}" target="_blank">
-                                + Add new insurance company
-                            </a>
-                        </small>
-                    </div>
-                    <div class="col-md-4">
-                        <label for="insurance_claim_number">Claim #</label>
-                        <input type="text" name="insurance_claim_number" id="insurance_claim_number"
-                               class="form-control form-control-sm" maxlength="100"
-                               placeholder="e.g. ABC-12345"
-                               value="{{ invoice.insurance_claim_number or '' }}">
-                    </div>
-                    <div class="col-md-4">
-                        <label for="insurance_claim_date">Claim Date</label>
-                        <input type="date" name="insurance_claim_date" id="insurance_claim_date"
-                               class="form-control form-control-sm"
-                               value="{{ invoice.insurance_claim_date.strftime('%Y-%m-%d') if invoice.insurance_claim_date else '' }}">
+                        <div class="col-md-4">
+                            <label for="insurance_adjuster_name">Adjuster Name</label>
+                            <input type="text" name="insurance_adjuster_name" id="insurance_adjuster_name"
+                                   class="form-control form-control-sm" value="{{ invoice.insurance_adjuster_name or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="insurance_adjuster_phone">Adjuster Phone</label>
+                            <input type="text" name="insurance_adjuster_phone" id="insurance_adjuster_phone"
+                                   class="form-control form-control-sm" value="{{ invoice.insurance_adjuster_phone or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="insurance_adjuster_email">Adjuster Email</label>
+                            <input type="email" name="insurance_adjuster_email" id="insurance_adjuster_email"
+                                   class="form-control form-control-sm" value="{{ invoice.insurance_adjuster_email or '' }}">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="insurance_amount">Insurance Amount ($)</label>
+                            <input type="number" step="0.01" min="0" name="insurance_amount" id="insurance_amount"
+                                   class="form-control form-control-sm text-end"
+                                   value="{{ '%.2f'|format(invoice.insurance_amount or 0) }}"
+                                   oninput="autoCalcCustomerAmount()">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="customer_amount">Customer Amount ($)</label>
+                            <input type="number" step="0.01" min="0" name="customer_amount" id="customer_amount"
+                                   class="form-control form-control-sm text-end"
+                                   value="{{ '%.2f'|format(invoice.customer_amount or 0) }}"
+                                   oninput="validateInsuranceAmounts()">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="insurance_status">Claim Status</label>
+                            <select name="insurance_status" id="insurance_status" class="form-control form-control-sm">
+                                <option value="">-- Select --</option>
+                                <option value="PENDING" {% if invoice.insurance_status == 'PENDING' %}selected{% endif %}>PENDING</option>
+                                <option value="SUBMITTED" {% if invoice.insurance_status == 'SUBMITTED' %}selected{% endif %}>SUBMITTED</option>
+                                <option value="APPROVED" {% if invoice.insurance_status == 'APPROVED' %}selected{% endif %}>APPROVED</option>
+                                <option value="PAID" {% if invoice.insurance_status == 'PAID' %}selected{% endif %}>PAID</option>
+                                <option value="REJECTED" {% if invoice.insurance_status == 'REJECTED' %}selected{% endif %}>REJECTED</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label>Total Coverage</label>
+                            <div style="padding-top: 4px; font-size: 0.85rem;">
+                                <span id="insurance_coverage_label" style="font-size: 0.75rem; color: #6c757d;">
+                                    (Insurance + Customer = Total)
+                                </span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="col-md-4">
-                        <label for="insurance_adjuster_name">Adjuster Name</label>
-                        <input type="text" name="insurance_adjuster_name" id="insurance_adjuster_name"
-                               class="form-control form-control-sm" maxlength="200"
-                               value="{{ invoice.insurance_adjuster_name or '' }}">
-                    </div>
-                    <div class="col-md-4">
-                        <label for="insurance_adjuster_phone">Adjuster Phone</label>
-                        <input type="text" name="insurance_adjuster_phone" id="insurance_adjuster_phone"
-                               class="form-control form-control-sm" maxlength="50"
-                               value="{{ invoice.insurance_adjuster_phone or '' }}">
-                    </div>
-                    <div class="col-md-4">
-                        <label for="insurance_adjuster_email">Adjuster Email</label>
-                        <input type="email" name="insurance_adjuster_email" id="insurance_adjuster_email"
-                               class="form-control form-control-sm" maxlength="200"
-                               value="{{ invoice.insurance_adjuster_email or '' }}">
-                    </div>
-
-                    <div class="col-md-3">
-                        <label for="insurance_amount">Insurance Amount ($)</label>
-                        <input type="number" step="0.01" min="0" name="insurance_amount" id="insurance_amount"
-                               class="form-control form-control-sm text-end"
-                               value="{{ '%.2f'|format(invoice.insurance_amount or 0) }}"
-                               oninput="autoCalcCustomerAmount()">
-                    </div>
-                    <div class="col-md-3">
-                        <label for="customer_amount">Customer Amount ($)</label>
-                        <input type="number" step="0.01" min="0" name="customer_amount" id="customer_amount"
-                               class="form-control form-control-sm text-end"
-                               value="{{ '%.2f'|format(invoice.customer_amount or 0) }}"
-                               oninput="validateInsuranceAmounts()">
-                    </div>
-                    <div class="col-md-3">
-                        <label for="insurance_status">Claim Status</label>
-                        <select name="insurance_status" id="insurance_status" class="form-control form-control-sm">
-                            <option value="">-- Select --</option>
-                            <option value="PENDING" {% if invoice.insurance_status == 'PENDING' %}selected{% endif %}>PENDING</option>
-                            <option value="SUBMITTED" {% if invoice.insurance_status == 'SUBMITTED' %}selected{% endif %}>SUBMITTED</option>
-                            <option value="APPROVED" {% if invoice.insurance_status == 'APPROVED' %}selected{% endif %}>APPROVED</option>
-                            <option value="PAID" {% if invoice.insurance_status == 'PAID' %}selected{% endif %}>PAID</option>
-                            <option value="REJECTED" {% if invoice.insurance_status == 'REJECTED' %}selected{% endif %}>REJECTED</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label>Total Coverage</label>
-                        <div style="padding-top: 4px; font-size: 0.85rem;">
-                            <strong>Invoice Total:</strong> ${{ "%.2f"|format(invoice.total or 0) }}<br>
-                            <span id="insurance_coverage_label" style="font-size: 0.75rem; color: #6c757d;">
-                                (Insurance + Customer amounts should equal total)
-                            </span>
+                    <!-- ADAS FIELDS -->
+                    <div class="row g-2 mt-2 pt-2" style="border-top: 1px dashed #0078D4;">
+                        <div class="col-12 mb-1">
+                            <span class="badge bg-primary">Technical / Windshield</span>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="nags_part_number">NAGS Part #</label>
+                            <input type="text" name="nags_part_number" id="nags_part_number"
+                                   class="form-control form-control-sm" value="{{ invoice.nags_part_number or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="glass_origin">Glass Origin</label>
+                            <select name="glass_origin" id="glass_origin" class="form-control form-control-sm">
+                                <option value="">-- Select --</option>
+                                <option value="OEM" {% if invoice.glass_origin == 'OEM' %}selected{% endif %}>OEM</option>
+                                <option value="Aftermarket" {% if invoice.glass_origin == 'Aftermarket' %}selected{% endif %}>Aftermarket</option>
+                                <option value="Recycled" {% if invoice.glass_origin == 'Recycled' %}selected{% endif %}>Recycled</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-center">
+                            <div class="form-check mt-3">
+                                <input class="form-check-input" type="checkbox" name="adas_required" id="adas_required" {% if invoice.adas_required %}checked{% endif %}>
+                                <label class="form-check-label fw-bold" for="adas_required" style="font-size:0.75rem;">ADAS Req?</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="adas_method">ADAS Method</label>
+                            <select name="adas_method" id="adas_method" class="form-control form-control-sm">
+                                <option value="">-- None --</option>
+                                <option value="Static" {% if invoice.adas_method == 'Static' %}selected{% endif %}>Static</option>
+                                <option value="Dynamic" {% if invoice.adas_method == 'Dynamic' %}selected{% endif %}>Dynamic</option>
+                                <option value="Both" {% if invoice.adas_method == 'Both' %}selected{% endif %}>Both</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="adas_scan_reference">ADAS Scan Ref</label>
+                            <input type="text" name="adas_scan_reference" id="adas_scan_reference"
+                                   class="form-control form-control-sm" value="{{ invoice.adas_scan_reference or '' }}">
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        {% elif invoice.insurance_company_id %}
-        <div class="insurance-box">
-            <div class="section-title">🏢 Insurance Information (Read-Only)</div>
-            <div class="row g-2" style="font-size: 0.85rem;">
-                <div class="col-md-3"><strong>Company:</strong> {{ invoice.insurance_company.name if invoice.insurance_company else '—' }}</div>
-                <div class="col-md-3"><strong>Claim #:</strong> {{ invoice.insurance_claim_number or '—' }}</div>
-                <div class="col-md-3"><strong>Status:</strong> <span class="insurance-status-{{ invoice.insurance_status or 'PENDING' }}">{{ invoice.insurance_status or '—' }}</span></div>
-                <div class="col-md-3"><strong>Insurance:</strong> ${{ "%.2f"|format(invoice.insurance_amount or 0) }}</div>
-                <div class="col-md-3"><strong>Customer:</strong> ${{ "%.2f"|format(invoice.customer_amount or 0) }}</div>
-                {% if invoice.insurance_adjuster_name %}
-                <div class="col-md-3"><strong>Adjuster:</strong> {{ invoice.insurance_adjuster_name }}</div>
-                {% endif %}
-                {% if invoice.insurance_adjuster_phone %}
-                <div class="col-md-3"><strong>Phone:</strong> {{ invoice.insurance_adjuster_phone }}</div>
-                {% endif %}
-                {% if invoice.insurance_claim_date %}
-                <div class="col-md-3"><strong>Claim Date:</strong> {{ invoice.insurance_claim_date.strftime('%Y-%m-%d') }}</div>
-                {% endif %}
-            </div>
-        </div>
-        {% endif %}
-
+        </details>
         <!-- SECCIÓN ITEMS -->
         <div class="section-box">
             <div class="section-title">
@@ -814,7 +822,7 @@
                     <th style="width: 120px;">Part Number</th>
                     <th style="width: 180px;">Description</th>
                     <th style="width: 60px;">Qty</th>
-                    <th style="width: 80px;">Cost</th>
+                    <th style="width: 80px; display: none;">Cost</th>
                     <th style="width: 80px;">Price</th>
                     <th style="width: 60px;">Taxable</th>
                     <th style="width: 90px;">Tax Value</th>
@@ -828,7 +836,7 @@
                             <td><input list="parts-list" name="product_name[]" class="form-control form-control-sm part-input" value="{{ item.product_name or '' }}" {% if readonly %}disabled{% endif %}></td>
                             <td><input type="text" name="description[]" class="form-control form-control-sm" value="{{ item.description or '' }}" {% if readonly %}disabled{% endif %}></td>
                             <td><input type="number" name="quantity[]" class="form-control form-control-sm" value="{{ item.quantity or 1 }}" min="1" onchange="validateCell(this); updateTotals()" {% if readonly %}disabled{% endif %}></td>
-                            <td><input type="number" name="cost[]" class="form-control form-control-sm" step="0.01" min="0" value="{{ item.cost or 0.00 }}" onchange="validateCell(this); updateTotals()" {% if readonly %}disabled{% endif %}></td>
+                            <td style="display: none;"><input type="number" name="cost[]" class="form-control form-control-sm" step="0.01" min="0" value="{{ item.cost or 0.00 }}" onchange="validateCell(this); updateTotals()" {% if readonly %}disabled{% endif %}></td>
                             <td><input type="number" name="price[]" class="form-control form-control-sm" step="0.01" min="0" value="{{ item.price or 0.00 }}" onchange="validateCell(this); recalculateTax(this); updateTotals()" {% if readonly %}disabled{% endif %}></td>
                             <td class="text-center"><input type="checkbox" name="is_taxable[]" {% if item.is_taxable %}checked{% endif %} onchange="recalculateTax(this); updateTotals();" {% if readonly %}disabled{% endif %}></td>
                             <td><input type="number" name="tax_amount[]" class="form-control form-control-sm" step="0.01" value="{{ item.tax_amount or 0.00 }}" readonly></td>
@@ -1334,7 +1342,7 @@ function addPartRow() {
         <td><input list="parts-list" name="product_name[]" class="form-control form-control-sm part-input"></td>
         <td><input type="text" name="description[]" class="form-control form-control-sm"></td>
         <td><input type="number" name="quantity[]" class="form-control form-control-sm" value="1" min="1" onchange="validateCell(this); updateTotals()"></td>
-        <td><input type="number" name="cost[]" class="form-control form-control-sm" step="0.01" min="0" onchange="validateCell(this); updateTotals()"></td>
+        <td style="display: none;"><input type="number" name="cost[]" class="form-control form-control-sm" step="0.01" min="0" onchange="validateCell(this); updateTotals()"></td>
         <td><input type="number" name="price[]" class="form-control form-control-sm" step="0.01" min="0" onchange="validateCell(this); recalculateTax(this); updateTotals()"></td>
         <td class="text-center"><input type="checkbox" name="is_taxable[]" checked onchange="recalculateTax(this); updateTotals();"></td>
         <td><input type="number" name="tax_amount[]" class="form-control form-control-sm" step="0.01" readonly></td>
