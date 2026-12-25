@@ -344,7 +344,7 @@
                                 </div>
                                 <div class="col-4 d-flex align-items-center">
                                     <div class="form-check mt-3">
-                                        <input class="form-check-input" type="checkbox" name="adas_required" id="adas_required" {% if estimate and estimate.adas_required %}checked{% endif %}>
+                                        <input class="form-check-input" type="checkbox" name="adas_required" id="adas_required" {% if estimate and estimate.adas_required %}checked{% endif %} onchange="updateTotals()">
                                         <label class="form-check-label fw-bold" for="adas_required" style="font-size:0.7rem;">ADAS Required?</label>
                                     </div>
                                 </div>
@@ -442,6 +442,7 @@
                     <span><strong>Subtotal:</strong> $<span id="subtotal">0.00</span></span>
                     <span><strong>Tax:</strong> $<span id="tax-total">0.00</span></span>
                     <span><strong>Mobile Fee:</strong> $<span id="mobile-fee">0.00</span></span>
+                    <span><strong>Calibration:</strong> $<span id="calibration-fee">0.00</span></span>
                     <span><strong>Total:</strong> $<span id="grand-total">0.00</span></span>
                 </div>
 
@@ -465,6 +466,7 @@ const ROWS_PER_PAGE = 15;
 let currentPage = 1;
 
 const DEFAULT_MOBILE_FEE = parseFloat("{{ company.mobile_fee if company and company.mobile_fee else 25.00 }}");
+const CALIBRATION_PRICE = parseFloat("{{ company.calibration_price if company and company.calibration_price else 150.00 }}");
 
 function getMobileFee() {
     const serviceType = document.querySelector('select[name="service_type"]').value;
@@ -494,11 +496,14 @@ function updateTotals() {
 
     const subtotalFinal = subtotalParts + labor + materials + misc;
     const mobileFee = getMobileFee();
-    const total = subtotalFinal + taxTotal + mobileFee;
+    const adasChecked = document.getElementById("adas_required") && document.getElementById("adas_required").checked;
+    const calibrationPrice = adasChecked ? CALIBRATION_PRICE : 0;
+    const total = subtotalFinal + taxTotal + mobileFee + calibrationPrice;
 
     document.getElementById("subtotal").innerText = subtotalFinal.toFixed(2);
     document.getElementById("tax-total").innerText = taxTotal.toFixed(2);
     document.getElementById("mobile-fee").innerText = mobileFee.toFixed(2);
+    document.getElementById("calibration-fee").innerText = calibrationPrice.toFixed(2);
     document.getElementById("grand-total").innerText = total.toFixed(2);
 
     document.getElementById("hidden_subtotal").value = subtotalFinal.toFixed(2);
@@ -528,7 +533,7 @@ function addPartRow() {
         <td><input type="number" name="quantity[]" class="form-control form-control-sm" value="1" min="1" onchange="validateCell(this); updateTotals(); validateMainFields();"></td>
         <td style="display: none;"><input type="number" name="cost[]" class="form-control form-control-sm" step="0.01" min="0"></td>
         <td><input type="number" name="price[]" class="form-control form-control-sm" step="0.01" min="0" onchange="validateCell(this); recalculateTax(this); updateTotals();"></td>
-        <td class="text-center"><input type="checkbox" name="is_taxable[]" checked onchange="recalculateTax(this); updateTotals();"></td>
+        <td class="text-center"><input type="checkbox" name="is_taxable[]" onchange="recalculateTax(this); updateTotals();"></td>
         <td><input type="number" name="tax_amount[]" class="form-control form-control-sm" step="0.01" readonly></td>
         <td class="text-center"><button type="button" class="btn btn-sm btn-danger" onclick="removeRow(this)">X</button></td>
     `;
@@ -797,7 +802,7 @@ function openAppointmentModal(date) {
     const mainDate = document.getElementById("appointment-date-hidden").value;
     tempSelectedDate = date || mainDate || new Date().toISOString().split('T')[0];
     tempSelectedTime = document.getElementById("time-hidden").value;
-    tempSelectedServiceType = document.getElementById("service_type").value;
+    tempSelectedServiceType = document.getElementById("service_type").value || "SHOP";
 
     document.getElementById("modal-appointment-date").value = tempSelectedDate;
     updateModalDayName();
@@ -905,10 +910,16 @@ function tempSelectTime(date, time, serviceType, display) {
     tempSelectedDate = date;
     tempSelectedTime = time;
     tempSelectedServiceType = serviceType;
+    
+    // Actualizar el select de Service automáticamente
+    const serviceSelect = document.getElementById("service_type");
+    serviceSelect.value = (serviceType === "MOVIL" || serviceType === "MOBILE") ? "MOVIL" : "SHOP";
+    
+    // Actualizar la vista previa
     let displayDate = date;
-        const p = date.split('-');
-        if(p.length === 3) displayDate = p[1] + "-" + p[2] + "-" + p[0];
-        document.getElementById("modal-selected-preview").innerText = `${displayDate} @ ${display} (${serviceType})`;
+    const p = date.split('-');
+    if(p.length === 3) displayDate = p[1] + "-" + p[2] + "-" + p[0];
+    document.getElementById("modal-selected-preview").innerText = `${displayDate} @ ${display} (${serviceType})`;
 }
 
 function closeAppointmentModalSubmit() {
@@ -926,7 +937,6 @@ function closeAppointmentModalSubmit() {
     updateDayName();
     document.getElementById("time-hidden").value = tempSelectedTime;
     document.getElementById("time-display").value = convertToDisplay(tempSelectedTime);
-    document.getElementById("service_type").value = tempSelectedServiceType;
     updateTotals();
     validateMainFields();
     document.getElementById("appointmentModal").style.display = "none";

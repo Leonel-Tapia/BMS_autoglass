@@ -30,6 +30,7 @@ class Company(Base):
     labor_cost = Column(Numeric(10, 2), default=0.00)
     materials_cost = Column(Numeric(10, 2), default=0.00)
     misc_cost = Column(Numeric(10, 2), default=0.00)
+    calibration_price = Column(Numeric(10, 2), default=150.00)
 
     # CAMBIO 2026-09-14: punto de partida para optimización de ruta
     origin_address = Column(Text, nullable=True)

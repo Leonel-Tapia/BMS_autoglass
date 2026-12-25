@@ -40,7 +40,7 @@ def company_create_form(request: Request, db: Session = Depends(get_db)):
             "neighborhood", "city", "state", "postal_code", "main_phone",
             "main_email", "contact_name", "contact_phone", "contact_email",
             "notes", "invoice_notice", "general_sales_tax",
-            "mobile_fee", "labor_cost", "materials_cost", "misc_cost",
+            "mobile_fee", "labor_cost", "materials_cost", "misc_cost", "calibration_price",
             "origin_address"
         ]
 
@@ -82,6 +82,7 @@ def company_create(
     labor_cost: str = Form(None),
     materials_cost: str = Form(None),
     misc_cost: str = Form(None),
+    calibration_price: str = Form(None),
     origin_address: str = Form(None),
 ):
 
@@ -110,6 +111,7 @@ def company_create(
         labor_cost=parse_decimal(labor_cost),
         materials_cost=parse_decimal(materials_cost),
         misc_cost=parse_decimal(misc_cost),
+        calibration_price=parse_decimal(calibration_price),
         origin_address=origin_address.strip() if origin_address and origin_address.strip() else None
     )
 
@@ -150,6 +152,7 @@ def company_update(
     labor_cost: str = Form(None),
     materials_cost: str = Form(None),
     misc_cost: str = Form(None),
+    calibration_price: str = Form(None),
     origin_address: str = Form(None),
 ):
     company = db.query(Company).first()
@@ -179,6 +182,7 @@ def company_update(
     company.labor_cost = parse_decimal(labor_cost)
     company.materials_cost = parse_decimal(materials_cost)
     company.misc_cost = parse_decimal(misc_cost)
+    company.calibration_price = parse_decimal(calibration_price)
 
     # CAMBIO 2026-09-14: si viene vacío, guardar como NULL
     company.origin_address = origin_address.strip() if origin_address and origin_address.strip() else None
@@ -227,6 +231,7 @@ def company_edit_form(request: Request, db: Session = Depends(get_db)):
             "{{labor_cost}}": company.labor_cost if company.labor_cost is not None else "0.00",
             "{{materials_cost}}": company.materials_cost if company.materials_cost is not None else "0.00",
             "{{misc_cost}}": company.misc_cost if company.misc_cost is not None else "0.00",
+            "{{calibration_price}}": company.calibration_price if company.calibration_price is not None else "0.00",
             "{{origin_address}}": company.origin_address or "",
             "{{is_active_checked}}": "checked" if company.is_active else ""
         }
@@ -276,6 +281,7 @@ def company_detail(request: Request, db: Session = Depends(get_db)):
             "{{labor_cost}}": f"${company.labor_cost}",
             "{{materials_cost}}": f"${company.materials_cost}",
             "{{misc_cost}}": f"${company.misc_cost}",
+            "{{calibration_price}}": f"${company.calibration_price}",
             # CAMBIO 2026-09-14: valor con HTML si está vacío
             "{{origin_address}}": company.origin_address if company.origin_address else '<span style="color:#dc3545;font-style:italic;font-weight:bold;">Not configured — route optimization disabled</span>'
         }
