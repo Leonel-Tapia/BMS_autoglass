@@ -101,6 +101,7 @@
                                 <th class="py-2">Address & City</th>
                                 <th class="py-2 text-nowrap">Phone</th>
                                 <th class="py-2">Vehicle (Year, Make, Model)</th>
+                                <th class="py-2 text-nowrap">Technician</th>
                                 <th class="py-2 text-center text-nowrap">Status</th>
                                 <th class="py-2 text-center text-nowrap">Action / Confirmation</th>
                             </tr>
@@ -143,6 +144,9 @@
                                     <td class="py-1">
                                         {{ vehicle_year.year if vehicle_year else (estimate.vehicle_year_id or 'N/A') }} {{ estimate.vehicle_make }} {{ estimate.vehicle_model }}
                                     </td>
+                                    <td class="py-1">
+                                        {{ estimate.technician.full_name if estimate.technician else '-' }}
+                                    </td>
 
                                     <!-- STATUS + CLICKABLE ESTIMATE NUMBER -->
                                     <td class="py-1 text-center">
@@ -177,7 +181,8 @@
                                                         data-customer-name="{{ customer_name }}"
                                                         data-vehicle="{{ vehicle_year.year if vehicle_year else (estimate.vehicle_year_id or '') }} {{ estimate.vehicle_make or '' }} {{ estimate.vehicle_model or '' }}"
                                                         data-address="{{ full_address }}"
-                                                        data-datetime="{{ selected_date }} ({{ day_name }}) - {{ formatted_time }}">
+                                                        data-datetime="{{ selected_date }} ({{ day_name }}) - {{ formatted_time }}"
+                                                        data-technician="{{ estimate.technician.full_name if estimate.technician else '-' }}">
                                                     <i class="fas fa-check me-1"></i> Confirm
                                                 </button>
                                             {% endif %}
@@ -218,6 +223,7 @@
                 <p class="mb-1"><strong>Customer:</strong> <span id="modalCustomerName"></span></p>
                 <p class="mb-1"><strong>Address:</strong> <span id="modalAddress"></span></p>
                 <p class="mb-1"><strong>Vehicle:</strong> <span id="modalVehicle"></span></p>
+                <p class="mb-1"><strong>Technician:</strong> <span id="modalTechnician"></span></p>
                 <p class="mb-0"><strong>Date & Time:</strong> <span id="modalDateTime"></span></p>
               </div>
             </div>
@@ -402,6 +408,7 @@
                 const vehicle = button.getAttribute('data-vehicle');
                 const address = button.getAttribute('data-address');
                 const dateTime = button.getAttribute('data-datetime');
+                const technician = button.getAttribute('data-technician');
 
                 // Assign values to modal elements
                 document.getElementById('modalEstimateId').value = estimateId;
@@ -409,6 +416,7 @@
                 document.getElementById('modalAddress').textContent = address;
                 document.getElementById('modalVehicle').textContent = vehicle;
                 document.getElementById('modalDateTime').textContent = dateTime;
+                document.getElementById('modalTechnician').textContent = technician;
 
                 // Clear notes form and reset select
                 document.getElementById('actionMessage').value = '';

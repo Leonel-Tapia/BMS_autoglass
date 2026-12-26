@@ -178,7 +178,8 @@ def generate_invoice_from_estimate(
         glass_origin=getattr(estimate, "glass_origin", None),
         adas_required=getattr(estimate, "adas_required", False),
         adas_method=getattr(estimate, "adas_method", None),
-        adas_scan_reference=getattr(estimate, "adas_scan_reference", None)
+        adas_scan_reference=getattr(estimate, "adas_scan_reference", None),
+        technician_id=getattr(estimate, "technician_id", None)
     )
     
     db.add(new_invoice)

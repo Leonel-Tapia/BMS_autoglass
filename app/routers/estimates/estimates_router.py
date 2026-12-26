@@ -15,6 +15,7 @@ from app.models.inventory.time_model import TimeCatalog
 from app.models.invoices.invoice_model import Invoice
 from app.models.company.company import Company
 from app.models.invoices.insurance_company_model import InsuranceCompany
+from app.models.company.user import User
 
 router = APIRouter(
     prefix="/estimates",
@@ -140,6 +141,7 @@ def create_estimate_view(
     times = db.query(TimeCatalog).order_by(TimeCatalog.time_value.asc()).all()
     company = db.query(Company).first()
     insurances = db.query(InsuranceCompany).order_by(InsuranceCompany.name.asc()).all()
+    technicians = db.query(User).filter(User.role == 'TECHNICIAN').all()
 
     return templates.TemplateResponse(
         request=request,
@@ -151,7 +153,8 @@ def create_estimate_view(
             "times": times,
             "company": company,
             "origin": origin,
-            "insurances": insurances
+            "insurances": insurances,
+            "technicians": technicians
         }
     )
 
@@ -179,6 +182,7 @@ def edit_estimate_view(
     times = db.query(TimeCatalog).order_by(TimeCatalog.time_value.asc()).all()
     company = db.query(Company).first()
     insurances = db.query(InsuranceCompany).order_by(InsuranceCompany.name.asc()).all()
+    technicians = db.query(User).filter(User.role == 'TECHNICIAN').all()
 
     # Capturar de donde viene el usuario (Referer o parametro next)
     referer = next or request.headers.get("referer")
@@ -196,7 +200,8 @@ def edit_estimate_view(
             "origin": origin,
             "selected_date": selected_date,
             "next": referer or "",
-            "insurances": insurances
+            "insurances": insurances,
+            "technicians": technicians
         }
     )
 
@@ -286,6 +291,7 @@ def save_estimate(
     adas_required: Optional[str] = Form(None),
     adas_method: Optional[str] = Form(None),
     adas_scan_reference: Optional[str] = Form(None),
+    technician_id: Optional[str] = Form(None),
     db: Session = Depends(get_db)
 ):
     current_username = request.session.get("username")
@@ -338,7 +344,8 @@ def save_estimate(
         glass_origin=glass_origin,
         adas_required=(adas_required == "on"),
         adas_method=adas_method,
-        adas_scan_reference=adas_scan_reference
+        adas_scan_reference=adas_scan_reference,
+        technician_id=_safe_int(technician_id) if technician_id else None,
     )
     db.add(new_estimate)
     db.commit()
@@ -451,6 +458,7 @@ def update_estimate(
     adas_required: Optional[str] = Form(None),
     adas_method: Optional[str] = Form(None),
     adas_scan_reference: Optional[str] = Form(None),
+    technician_id: Optional[str] = Form(None),
     db: Session = Depends(get_db)
 ):
     target_id = estimate_id
@@ -503,6 +511,7 @@ def update_estimate(
         est.adas_required = (adas_required == "on")
         est.adas_method = adas_method
         est.adas_scan_reference = adas_scan_reference
+        est.technician_id = _safe_int(technician_id) if technician_id else None
         
         db.query(EstimateDetail).filter(EstimateDetail.estimate_id == target_id).delete()
         db.commit()

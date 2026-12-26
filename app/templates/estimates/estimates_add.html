@@ -248,6 +248,15 @@
                                 </label>
                             </div>
                         </div>
+                        <div class="col-12">
+                            <label class="mb-0 fw-bold">Technician</label>
+                            <select name="technician_id" class="form-control form-control-sm" style="height:26px;">
+                                <option value="">-- Unassigned --</option>
+                                {% for tech in technicians %}
+                                    <option value="{{ tech.id }}" {% if estimate and estimate.technician_id == tech.id %}selected{% endif %}>{{ tech.full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
                     </div>
                 </div>
 

@@ -12,12 +12,12 @@ class Estimate(Base):
     vehicle_year_id = Column(Integer, ForeignKey("vehicle_years.id"), index=True)
     vehicle_vin = Column(String(17))
 
-    # Vehículo
+    # VehÃ­culo
     vehicle_make = Column(String(50))
     vehicle_model = Column(String(50))
     vehicle_plate = Column(String(20))
 
-    # Ubicación y tipo de servicio
+    # UbicaciÃ³n y tipo de servicio
     glass_type = Column(String(20))
     window_position = Column(String(30))
     service_type = Column(String(50), nullable=False)
@@ -29,7 +29,7 @@ class Estimate(Base):
     estimated_appointment_date = Column(Date)
     estimated_appointment_time = Column(Time) 
     
-    # Auditoría y Estado
+    # AuditorÃ­a y Estado
     operator_username = Column(String(50))
     authorized_by = Column(String(50))
     auth_date_time = Column(TIMESTAMP)
@@ -37,7 +37,7 @@ class Estimate(Base):
     invoice_number = Column(Integer)
     language = Column(String(20), default="English")
     
-    # --- CAMPOS DE ANULACIÓN (VOID) ---
+    # --- CAMPOS DE ANULACIÃ“N (VOID) ---
     void_reason = Column(Text)
     voided_at = Column(TIMESTAMP)
     voided_by = Column(String(50))
@@ -82,12 +82,16 @@ class Estimate(Base):
     customer_amount = Column(DECIMAL(12, 2), default=0.00)
     insurance_status = Column(String(30), nullable=True)
 
-    # --- CAMPOS ADAS Y TÉCNICOS (WINDSCREEN) ---
+    # --- CAMPOS ADAS Y TÃ‰CNICOS (WINDSCREEN) ---
     nags_part_number = Column(String(100), nullable=True)
     glass_origin = Column(String(50), nullable=True) # OEM / Aftermarket / Recycled
     adas_required = Column(Boolean, default=False)
     adas_method = Column(String(50), nullable=True) # Static / Dynamic / Both
     adas_scan_reference = Column(String(255), nullable=True)
+
+    # --- TÉCNICO ASIGNADO ---
+    technician_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    technician = relationship("User", foreign_keys=[technician_id])
 
     # Relaciones
     details = relationship("EstimateDetail", backref="estimate", cascade="all, delete-orphan")
@@ -108,7 +112,7 @@ class EstimateDetail(Base):
     is_taxable = Column(Boolean, default=True)
     tax_amount = Column(DECIMAL(12, 2), default=0.00)
     
-    # Logística
+    # LogÃ­stica
     is_received = Column(Boolean, default=False)
     received_by = Column(String(100))
     received_at = Column(TIMESTAMP)
