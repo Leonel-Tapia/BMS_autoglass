@@ -249,6 +249,7 @@ def confirm_appointment(
             created_at=datetime.now(),
             authorized_by=current_username,
             auth_date_time=datetime.now(),
+            technician_id=getattr(estimate, "technician_id", None),
         )
         clone_estimate_items_to_invoice(estimate, new_invoice)
         db.add(new_invoice)
@@ -326,6 +327,7 @@ def create_estimate_history(
                     created_at=datetime.now(),
                     authorized_by=data.created_by,
                     auth_date_time=datetime.now(),
+                    technician_id=getattr(estimate, "technician_id", None),
                 )
                 clone_estimate_items_to_invoice(estimate, new_invoice)
                 db.add(new_invoice)
@@ -414,6 +416,7 @@ def confirm_appointment_modal(
                 created_at=datetime.now(),
                 authorized_by=current_username,
                 auth_date_time=datetime.now(),
+                technician_id=getattr(estimate, "technician_id", None),
             )
             clone_estimate_items_to_invoice(estimate, new_invoice)
             db.add(new_invoice)
