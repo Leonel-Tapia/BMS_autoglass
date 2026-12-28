@@ -9,6 +9,7 @@ from app.database.database import get_db
 from app.core.template_loader import jinja as templates
 
 from app.models.estimates.estimate_model import Estimate, EstimateDetail
+from app.models.estimates.estimate_glass_model import EstimateGlass
 from app.models.customers.customer_model import Customer
 from app.models.inventory.year_model import Year
 from app.models.inventory.time_model import TimeCatalog
@@ -177,6 +178,7 @@ def edit_estimate_view(
 
     customer = db.query(Customer).filter(Customer.id == estimate.customer_id).first()
     estimate_details = db.query(EstimateDetail).filter(EstimateDetail.estimate_id == estimate_id).all()
+    estimate_glasses = db.query(EstimateGlass).filter(EstimateGlass.estimate_id == estimate_id).order_by(EstimateGlass.id.asc()).all()
     
     years = db.query(Year).order_by(Year.year.desc()).all()
     times = db.query(TimeCatalog).order_by(TimeCatalog.time_value.asc()).all()
@@ -194,6 +196,7 @@ def edit_estimate_view(
             "customer": customer,
             "estimate": estimate,
             "estimate_details": estimate_details,
+            "estimate_glasses": estimate_glasses,
             "years": years,
             "times": times,
             "company": company,
@@ -292,6 +295,13 @@ def save_estimate(
     adas_method: Optional[str] = Form(None),
     adas_scan_reference: Optional[str] = Form(None),
     technician_id: Optional[str] = Form(None),
+    # NUEVOS CAMPOS GLASS (Punto 3: multiples vidrios)
+    glass_position: List[str] = Form([], alias="glass_position[]"),
+    glass_nags_code: List[str] = Form([], alias="glass_nags_code[]"),
+    glass_description: List[str] = Form([], alias="glass_description[]"),
+    glass_type: List[str] = Form([], alias="glass_type[]"),
+    glass_origin_list: List[str] = Form([], alias="glass_origin[]"),
+    glass_reviewed: List[str] = Form([], alias="glass_reviewed[]"),
     db: Session = Depends(get_db)
 ):
     current_username = request.session.get("username")
@@ -390,6 +400,30 @@ def save_estimate(
             supplier=None
         )
         db.add(new_detail)
+    # ============================================================
+    # GUARDAR VIDRIOS (Punto 3) - Ignorar filas sin position
+    # ============================================================
+    glass_reviewed_list = glass_reviewed if glass_reviewed else []
+    for i in range(len(glass_position)):
+        gpos = _safe_str(glass_position[i]) if i < len(glass_position) else ""
+        if not gpos:
+            continue
+        gnags = _safe_str(glass_nags_code[i]) if i < len(glass_nags_code) else ""
+        gdesc = _safe_str(glass_description[i]) if i < len(glass_description) else ""
+        gtype = _safe_str(glass_type[i]) if i < len(glass_type) else ""
+        gorig = _safe_str(glass_origin_list[i]) if i < len(glass_origin_list) else ""
+        grev = "on" in str(glass_reviewed_list[i]) if i < len(glass_reviewed_list) else False
+        new_glass = EstimateGlass(
+            estimate_id=target_id,
+            position=gpos,
+            nags_code=gnags,
+            description=gdesc,
+            glass_type=gtype,
+            origin=gorig,
+            quantity=1,
+            reviewed=grev,
+        )
+        db.add(new_glass)
     
     db.commit()
 
@@ -459,6 +493,13 @@ def update_estimate(
     adas_method: Optional[str] = Form(None),
     adas_scan_reference: Optional[str] = Form(None),
     technician_id: Optional[str] = Form(None),
+    # NUEVOS CAMPOS GLASS (Punto 3: multiples vidrios)
+    glass_position: List[str] = Form([], alias="glass_position[]"),
+    glass_nags_code: List[str] = Form([], alias="glass_nags_code[]"),
+    glass_description: List[str] = Form([], alias="glass_description[]"),
+    glass_type: List[str] = Form([], alias="glass_type[]"),
+    glass_origin_list: List[str] = Form([], alias="glass_origin[]"),
+    glass_reviewed: List[str] = Form([], alias="glass_reviewed[]"),
     db: Session = Depends(get_db)
 ):
     target_id = estimate_id
@@ -514,6 +555,7 @@ def update_estimate(
         est.technician_id = _safe_int(technician_id) if technician_id else None
         
         db.query(EstimateDetail).filter(EstimateDetail.estimate_id == target_id).delete()
+        db.query(EstimateGlass).filter(EstimateGlass.estimate_id == target_id).delete()
         db.commit()
 
     tax_list = is_taxable if is_taxable else []
@@ -554,6 +596,30 @@ def update_estimate(
             supplier=None
         )
         db.add(new_detail)
+    # ============================================================
+    # GUARDAR VIDRIOS (Punto 3) - Ignorar filas sin position
+    # ============================================================
+    glass_reviewed_list = glass_reviewed if glass_reviewed else []
+    for i in range(len(glass_position)):
+        gpos = _safe_str(glass_position[i]) if i < len(glass_position) else ""
+        if not gpos:
+            continue
+        gnags = _safe_str(glass_nags_code[i]) if i < len(glass_nags_code) else ""
+        gdesc = _safe_str(glass_description[i]) if i < len(glass_description) else ""
+        gtype = _safe_str(glass_type[i]) if i < len(glass_type) else ""
+        gorig = _safe_str(glass_origin_list[i]) if i < len(glass_origin_list) else ""
+        grev = "on" in str(glass_reviewed_list[i]) if i < len(glass_reviewed_list) else False
+        new_glass = EstimateGlass(
+            estimate_id=target_id,
+            position=gpos,
+            nags_code=gnags,
+            description=gdesc,
+            glass_type=gtype,
+            origin=gorig,
+            quantity=1,
+            reviewed=grev,
+        )
+        db.add(new_glass)
     
     db.commit()
     
@@ -659,6 +725,22 @@ def duplicate_estimate(
             supplier=detail.supplier
         )
         db.add(new_detail)
+    # ============================================================
+    # Punto 3: copiar vidrios (estimate_glasses) al duplicado
+    # ============================================================
+    original_glasses = db.query(EstimateGlass).filter(EstimateGlass.estimate_id == estimate_id).all()
+    for glass in original_glasses:
+        new_glass = EstimateGlass(
+            estimate_id=new_target_id,
+            position=glass.position,
+            nags_code=glass.nags_code,
+            description=glass.description,
+            glass_type=glass.glass_type,
+            origin=glass.origin,
+            quantity=glass.quantity,
+            reviewed=glass.reviewed
+        )
+        db.add(new_glass)
 
     db.commit()
 

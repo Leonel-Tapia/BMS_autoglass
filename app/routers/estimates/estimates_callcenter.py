@@ -15,6 +15,8 @@ from app.models.customers.customer_model import Customer
 from app.models.estimates.estimate_model import Estimate
 from app.models.inventory.year_model import Year
 from app.models.invoices.invoice_model import Invoice, InvoiceItem
+from app.models.invoices.invoice_glass_model import InvoiceGlass
+from app.models.estimates.estimate_glass_model import EstimateGlass
 from app.models.company.user import User
 
 router = APIRouter(prefix="/call_center", tags=["call_center"])
@@ -60,6 +62,17 @@ def clone_estimate_items_to_invoice(estimate, new_invoice):
             tax_amount=getattr(est_item, "tax_amount", 0.0)
         )
         new_invoice.items.append(invoice_item)
+
+    # Punto 3: clonar vidrios del estimado (estimate_glasses -> invoice_glasses)
+    estimate_glasses = getattr(estimate, "glasses", []) or []
+    for est_glass in estimate_glasses:
+        invoice_glass = InvoiceGlass(
+            position=getattr(est_glass, "position", None),
+            nags_code=getattr(est_glass, "nags_code", None),
+            description=getattr(est_glass, "description", None),
+            glass_type=getattr(est_glass, "glass_type", None)
+        )
+        new_invoice.glasses.append(invoice_glass)
 
 
 # ============================================================

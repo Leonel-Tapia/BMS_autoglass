@@ -197,6 +197,33 @@
                     </div>
                 </div>
 
+                <!-- --- GLASS SECTION (Punto 3) --- -->
+                <style>
+                    #glassBody td { padding: 0 0.25rem !important; vertical-align: middle; }
+                    #glassBody tr { height: 22px; }
+                    #glassBody select.form-control-sm { height: 22px; padding: 0 0.25rem; line-height: 1; margin: 0; }
+                    #glassBody .btn { padding: 0 0.25rem; line-height: 1; font-size: 0.75rem; }
+                </style>
+                <details class="section-box" style="padding:4px 6px; margin-top:8px;" open>
+                    <summary class="section-title" style="cursor: pointer; outline: none; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                        <span>GLASS (Punto 3)</span>
+                        <span style="color: #0d6efd; font-size: 10px;">-</span>
+                    </summary>
+
+                    <div class="mt-2">
+                        <button type="button" class="btn btn-sm btn-primary mb-1" onclick="addGlassRow()">+ Add Glass</button>
+                        <div style="max-height: 120px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 4px; margin-bottom: 4px;"><table class="table table-sm table-bordered mb-0" style="font-size:0.75rem; margin-bottom: 0;">
+                            <thead style="position: sticky; top: 0; background: #f8f9fa; z-index: 1;">
+                                <tr class="table-light">
+                                    <th>Position</th>
+                                    <th style="width: 40px;">Del</th>
+                                </tr>
+                            </thead>
+                            <tbody id="glassBody"></tbody>
+                        </table></div>
+                        </div>
+                </details>
+
                 
 
                 
@@ -562,6 +589,51 @@ function removeRow(btn) {
     paginate();
     updateTotals();
     validateMainFields();
+}
+
+function removeGlassRow(btn) {
+    const tr = btn.closest("tr");
+    if (tr) tr.remove();
+}
+
+function addGlassRow() {
+    const tbody = document.getElementById("glassBody");
+    if (!tbody) return;
+    const row = document.createElement("tr");
+    row.classList.add("glass-row");
+    row.innerHTML = `
+        <td>
+            <select name="glass_position[]" class="form-control form-control-sm">
+                <option value="WINDSHIELD" selected>WINDSHIELD</option>
+                <option value="Front Left">Front Left</option>
+                <option value="Front Right">Front Right</option>
+                <option value="Rear Left">Rear Left</option>
+                <option value="Rear Right">Rear Right</option>
+                <option value="Windows Left">Windows Left</option>
+                <option value="Window Right">Window Right</option>
+                <option value="Quarter Left">Quarter Left</option>
+                <option value="Quarter Right">Quarter Right</option>
+                <option value="Back Window">Back Window</option>
+                <option value="Back Window Heater">Back Window Heater</option>
+            </select>
+        </td>
+        <td class="text-center"><button type="button" class="btn btn-sm btn-danger" onclick="removeGlassRow(this)">X</button></td>
+    `;
+    tbody.appendChild(row);
+    const sc = tbody.closest('div[style*="overflow-y"]');
+    if (sc) sc.scrollTop = sc.scrollHeight;
+}
+
+function initGlassRows() {
+    const gb = document.getElementById("glassBody");
+    if (gb && gb.children.length === 0) {
+        addGlassRow();
+    }
+}
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initGlassRows);
+} else {
+    initGlassRows();
 }
 
 function recalculateTax(element) {

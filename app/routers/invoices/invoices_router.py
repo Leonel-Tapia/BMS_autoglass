@@ -14,6 +14,8 @@ from app.models.invoices.invoice_model import Invoice, InvoiceItem
 from app.models.invoices.invoice_payment_model import InvoicePayment
 from app.models.invoices.invoice_activity_model import Concept, InvoiceActivity
 from app.models.estimates.estimate_model import Estimate, EstimateDetail
+from app.models.invoices.invoice_glass_model import InvoiceGlass
+from app.models.estimates.estimate_glass_model import EstimateGlass
 from app.models.customers.customer_model import Customer
 from app.models.inventory.year_model import Year
 from app.models.inventory.time_model import TimeCatalog
@@ -209,6 +211,20 @@ def generate_invoice_from_estimate(
         )
         db.add(new_item)
 
+
+    # ============================================================
+    # Punto 3: copiar vidrios (estimate_glasses -> invoice_glasses)
+    # ============================================================
+    estimate_glasses = db.query(EstimateGlass).filter(EstimateGlass.estimate_id == estimate_id).all()
+    for glass in estimate_glasses:
+        new_invoice_glass = InvoiceGlass(
+            invoice_id=target_id,
+            position=glass.position,
+            nags_code=glass.nags_code,
+            description=glass.description,
+            glass_type=glass.glass_type
+        )
+        db.add(new_invoice_glass)
     db.commit()
 
     return RedirectResponse(url=f"/invoices/view/{target_id}", status_code=303)
