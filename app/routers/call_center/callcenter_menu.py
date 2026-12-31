@@ -8,13 +8,9 @@ from app.core.template_loader import jinja as templates
 router = APIRouter(prefix="/call_center", tags=["Call Center Menu"])
 
 
-@router.get("/menu", response_class=HTMLResponse)
+@router.get("/menu")
 def call_center_menu(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="call_center/call_center_menu.html",
-        context={"request": request}
-    )
+    return RedirectResponse(url="/call_center/search", status_code=303)
 
 
 @router.get("/logout")

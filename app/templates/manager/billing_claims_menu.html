@@ -1,0 +1,148 @@
+<!--template:manager/billing_claims_menu.html | New 2026-12-31 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Billing / Claims</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 40px;
+            margin: 0;
+            position: relative;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .back-bar {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .back-link {
+            display: inline-block;
+            padding: 10px 18px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .back-link:hover {
+            background: #5a6268;
+        }
+        .wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: nowrap;
+            max-width: 900px;
+            margin: auto;
+        }
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 320px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 20px;
+            text-align: center;
+        }
+        .menu-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        a.button {
+            display: block;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        a.button:hover {
+            background: #0056b3;
+        }
+        a.button-done {
+            display: block;
+            padding: 12px;
+            background: #198754;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        a.button-done:hover {
+            background: #146c43;
+        }
+        a.button-indigo {
+            display: block;
+            padding: 12px;
+            background: #3f51b5;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        a.button-indigo:hover {
+            background: #283593;
+        }
+        a.button-void {
+            display: block;
+            padding: 12px;
+            background: #b91c1c;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        a.button-void:hover {
+            background: #7f1d1d;
+        }
+    </style>
+</head>
+<body>
+    <div class="back-bar">
+        <a href="/manager/menu" class="back-link">Back to Manager Menu</a>
+    </div>
+
+    <div class="wrapper">
+        <!-- Estimates Control -->
+        <div class="container">
+            <h2>Estimates Control</h2>
+            <div class="menu-links">
+                <a href="/call_center/daily_estimates" class="button">Daily Appointments Pending Confirmation</a>
+                <a href="/call_center/estimates_not_done" class="button">Estimates Not Done</a>
+                <a href="/call_center/estimates_done" class="button-done">Estimates Done</a>
+            </div>
+        </div>
+
+        <!-- Invoices Control -->
+        <div class="container">
+            <h2>Invoices Control</h2>
+            <div class="menu-links">
+                <a href="/invoices/workshop" class="button">Invoices / Workshop</a>
+                <a href="/call_center/invoices_not_done" class="button-indigo">Invoices Not Done</a>
+                <a href="/call_center/invoices_void" class="button-void">Invoices Void</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

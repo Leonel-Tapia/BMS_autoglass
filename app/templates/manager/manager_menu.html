@@ -145,6 +145,12 @@
         .card-insurance .card-btn { background-color: #8b5cf6; }
         .card-insurance .card-btn:hover { background-color: #6d28d9; }
 
+        /* Billing / Claims (purple) */
+        .card-billing { border-top-color: #6f42c1; }
+        .card-billing .card-icon { color: #6f42c1; }
+        .card-billing .card-btn { background-color: #6f42c1; }
+        .card-billing .card-btn:hover { background-color: #553098; }
+
         .card-disabled { border-top-color: #adb5bd; opacity: 0.7; }
         .card-disabled .card-icon { color: #adb5bd; }
         .card-disabled .card-btn {
@@ -236,6 +242,14 @@
             <div class="card-title">Insurance Companies</div>
         </div>
         <button class="card-btn" onclick="window.location.href='/insurance/companies'">Open</button>
+    </div>
+    <!-- Billing / Claims -->
+    <div class="card card-billing">
+        <div>
+            <div class="card-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+            <div class="card-title">Billing / Claims</div>
+        </div>
+        <button class="card-btn" onclick="window.location.href='/manager/billing_claims'">Open</button>
     </div>
 
 </div>

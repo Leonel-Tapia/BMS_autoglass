@@ -33,6 +33,14 @@ def windshield_menu(request: Request):
         context={}
     )
 
+@router.get("/billing_claims")
+def billing_claims_menu(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="manager/billing_claims_menu.html",
+        context={}
+    )
+
 
 # ============================================================
 # ⭐ NUEVAS RUTAS: ACTIVITY CONCEPTS

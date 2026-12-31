@@ -24,7 +24,7 @@ def redirect_by_role(role: str):
         return "/company/main_menu"
 
     if role == "sales":
-        return "/call_center/menu"
+        return "/call_center/search"
 
     if role == "manager":
         return "/company/main_menu"

@@ -197,7 +197,7 @@
             <h3><i class="fas fa-clipboard-list me-2"></i> Estimates Not Done</h3>
             <div class="subtitle">Estimates that were NOT confirmed or completed</div>
         </div>
-        <a href="/call_center/menu" class="btn btn-light btn-sm fw-bold">
+        <a href="{% if request.session.get('role') == 'sales' %}/call_center/menu{% else %}/manager/menu{% endif %}" class="btn btn-light btn-sm fw-bold">
             <i class="fas fa-arrow-left me-1"></i> Back to Menu
         </a>
     </div>
