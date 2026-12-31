@@ -38,6 +38,11 @@
         }
 
         a { color: #0078d4; text-decoration: none; }
+        .edit-btn { padding: 3px 8px; color: #fff; background-color: #6c757d; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        td.actions { text-align: center; }
+        #catalogError { display: none; background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; padding: 6px 10px; border-radius: 4px; margin-bottom: 8px; font-size: 13px; }
+        #cancelBtn { padding: 4px 10px; color: #fff; background-color: #6c757d; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; display: none; margin-left: 5px; }
+        .add-form button[type="submit"].updating { background-color: #28a745; }
     </style>
 </head>
 <body>
@@ -49,17 +54,20 @@
             <a href="/manager/windshield_menu">&laquo; Back</a>
             <h1 style="margin-left: 10px;">Windshields Catalog</h1>
         </div>
+        <div id="catalogError" style="{% if request.query_params.get('error') == 'duplicate' %}display:block;{% else %}display:none;{% endif %}">A NAGS Code with that value already exists. Update was not saved.</div>
         
         <!-- Formulario para agregar nuevo parabrisas -->
         <div class="forms-wrapper">
-            <form action="/inventory/windshield/add" method="POST" class="add-form" style="width: 100%; justify-content: space-between;">
+            <form id="catalogForm" action="/inventory/windshield/add" method="POST" class="add-form" style="width: 100%; justify-content: space-between;">
+                <input type="hidden" name="id" id="formId" value="">
                 <div style="display: flex; gap: 5px; width: 95%;">
                     <input type="text" name="nags_code" placeholder="NAGS Code" required style="width: 20%;">
                     <input type="text" name="description" placeholder="Description" required style="width: 45%;">
                     <input type="number" step="0.01" name="cost" placeholder="Cost" required style="width: 15%;">
                     <input type="number" step="0.01" name="price" placeholder="Price" required style="width: 15%;">
                 </div>
-                <button type="submit">Add Item</button>
+                <button type="submit" id="submitBtn">Add Item</button>
+                <button type="button" id="cancelBtn" onclick="cancelEdit()">Cancel</button>
             </form>
         </div>
     </div>
@@ -72,19 +80,21 @@
         <table id="catalogTable">
             <thead>
                 <tr>
-                    <th style="width: 20%;">NAGS Code</th>
-                    <th style="width: 45%;">Description</th>
-                    <th style="width: 15%;">Cost</th>
-                    <th style="width: 20%;">Price</th>
+                    <th style="width: 18%;">NAGS Code</th>
+                    <th style="width: 40%;">Description</th>
+                    <th style="width: 13%;">Cost</th>
+                    <th style="width: 13%;">Price</th>
+                    <th style="width: 16%;">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for item in items %}
-                <tr class="catalog-row">
+                <tr class="catalog-row" data-id="{{ item.id }}" data-nags="{{ item.nags_code }}" data-desc="{{ item.description }}" data-cost="{{ '%.2f'|format(item.cost or 0.0) }}" data-price="{{ '%.2f'|format(item.price or 0.0) }}">
                     <td><strong>{{ item.nags_code }}</strong></td>
                     <td>{{ item.description }}</td>
                     <td>${{ "%.2f"|format(item.cost or 0.0) }}</td>
                     <td>${{ "%.2f"|format(item.price or 0.0) }}</td>
+                    <td class="actions"><button type="button" class="edit-btn" onclick="editRow(this)">Edit</button></td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -97,9 +107,36 @@ function filterTable() {
     let filter = document.getElementById("catalogSearch").value.toLowerCase();
     let rows = document.getElementById("catalogTable").getElementsByClassName("catalog-row");
     for (let row of rows) {
-        let text = row.textContent || row.innerText;
+        let cells = row.getElementsByTagName("td");
+        let text = "";
+        for (let i = 0; i < cells.length - 1; i++) { text += " " + cells[i].textContent; }
         row.style.display = text.toLowerCase().includes(filter) ? "" : "none";
     }
+}
+function editRow(btn) {
+    let row = btn.closest("tr");
+    let form = document.getElementById("catalogForm");
+    form.action = "/inventory/windshield/update";
+    document.getElementById("formId").value = row.dataset.id;
+    form.elements["nags_code"].value = row.dataset.nags;
+    form.elements["description"].value = row.dataset.desc;
+    form.elements["cost"].value = row.dataset.cost;
+    form.elements["price"].value = row.dataset.price;
+    let submitBtn = document.getElementById("submitBtn");
+    submitBtn.textContent = "Update Item";
+    submitBtn.classList.add("updating");
+    document.getElementById("cancelBtn").style.display = "inline-block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function cancelEdit() {
+    let form = document.getElementById("catalogForm");
+    form.action = "/inventory/windshield/add";
+    form.reset();
+    document.getElementById("formId").value = "";
+    let submitBtn = document.getElementById("submitBtn");
+    submitBtn.textContent = "Add Item";
+    submitBtn.classList.remove("updating");
+    document.getElementById("cancelBtn").style.display = "none";
 }
 </script>
 </body>

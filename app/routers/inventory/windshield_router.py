@@ -65,3 +65,31 @@ def add_windshield_item(
             db.commit()
 
     return RedirectResponse(url="/inventory/windshield/manage", status_code=303)
+
+# 4. NUEVO: Procesar formulario para actualizar un parabrisas existente
+@router.post("/windshield/update")
+def update_windshield_item(
+    id: int = Form(...),
+    nags_code: str = Form(...),
+    description: str = Form(...),
+    cost: float = Form(...),
+    price: float = Form(...),
+    db: Session = Depends(get_db)
+):
+    item = db.query(WindshieldCatalog).filter(WindshieldCatalog.id == id).first()
+    if item:
+        code_clean = nags_code.strip().upper()
+        if code_clean:
+            duplicate = (
+                db.query(WindshieldCatalog)
+                .filter(WindshieldCatalog.nags_code == code_clean, WindshieldCatalog.id != id)
+                .first()
+            )
+            if duplicate:
+                return RedirectResponse(url="/inventory/windshield/manage?error=duplicate", status_code=303)
+            item.nags_code = code_clean
+            item.description = description.strip()
+            item.cost = cost
+            item.price = price
+            db.commit()
+    return RedirectResponse(url="/inventory/windshield/manage", status_code=303)
